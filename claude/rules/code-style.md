@@ -18,6 +18,10 @@ Names say what a thing is, in full: the whole word (`chunk` not `c`), the noun a
 
 A module reads top-down: constants and state, then exports, then its private function declarations in one block, in order of first use. A class puts public methods before private ones.
 
+## Simplicity
+
+The simplest fix that holds wins: framework defaults before a mechanism of your own, and no shim, fallback, or migration for a runtime, framework version, or old data and settings the project no longer supports. A finding against your own fix asks for a simpler fix, not another guard.
+
 ## Comments
 
 A comment earns its place by saying what the code cannot: intent, non-obvious constraints, gotchas, the reason a framework default is overridden, and a plain reading of an expression that only decodes on a second pass – `// Replace each cluster of four spaces with two.` above a regex pays for itself, `// Write entry file.` above `writeFile(entryFilePath, entryContent)` does not. Position never creates the obligation: being exported, published, or public does not earn a declaration a comment it hasn't otherwise earned, and `/** Options for extractFields. */` above `export interface ExtractOptions extends FilterOptions` is bloat. The test doesn't soften either way – an editor shows a published declaration's doc comment on hover, which is a reason to write one worth reading, not a reason to keep one that repeats the name and the type. A bare label like `// Runtime state` either marks a block, and then it is a `#region`, or it names the line below it, and then it is deleted.
