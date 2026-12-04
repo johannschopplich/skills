@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'])
 const PUSH_OPTIONS_WITH_VALUE = new Set(['-o', '--push-option', '--repo', '--receive-pack', '--exec'])
-const SKIPPED_PUSH_FLAGS = new Set(['--delete', '-d', '--dry-run', '-n'])
+const NO_OP_PUSH_FLAGS = new Set(['--delete', '-d', '--dry-run', '-n'])
 
 /**
  * Splits a Bash call into its commands, each a list of unquoted words, marking a command after `|` as piped.
@@ -48,10 +48,10 @@ export function parseCommands(command) {
     }
     else if (command.startsWith('<<', index) && command[index + 2] !== '<') {
       endWord()
-      const delimiter = command.slice(index).match(/^<<-?\s*(['"]?)([\w-]+)\1/)
-      if (delimiter) {
-        heredocDelimiters.push(delimiter[2])
-        index += delimiter[0].length - 1
+      const delimiterMatch = command.slice(index).match(/^<<-?\s*(['"]?)([\w-]+)\1/)
+      if (delimiterMatch) {
+        heredocDelimiters.push(delimiterMatch[2])
+        index += delimiterMatch[0].length - 1
       }
     }
     else if (/[<>]/.test(character) && (word === null || /^\d+$/.test(word))) {
@@ -123,16 +123,16 @@ export function findGitPushes(commands, cwd) {
 // A deletion or a dry run sends no commits.
 export function isNoOpPush(args) {
   const refspecs = pushRefspecs(args)
-  return args.some(arg => SKIPPED_PUSH_FLAGS.has(arg)) || (refspecs.length > 0 && refspecs.every(refspec => refspec.startsWith(':')))
+  return args.some(arg => NO_OP_PUSH_FLAGS.has(arg)) || (refspecs.length > 0 && refspecs.every(refspec => refspec.startsWith(':')))
 }
 
 export function pushRefspecs(args) {
-  const positional = []
+  const positionalArgs = []
   for (let index = 0; index < args.length; index++) {
     if (PUSH_OPTIONS_WITH_VALUE.has(args[index]))
       index++
     else if (!args[index].startsWith('-'))
-      positional.push(args[index])
+      positionalArgs.push(args[index])
   }
-  return positional.slice(1)
+  return positionalArgs.slice(1)
 }

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Stop hook.
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
@@ -16,7 +15,7 @@ const REWRITE = 'Write your final message again in full, the report included, so
 const input = await readHookInput()
 
 // One correction per turn: a second stop goes through.
-if (input.stop_hook_active || !turnUsedTool(input.transcript_path))
+if (input.stop_hook_active || !isWorkingTurn(input.transcript_path))
   process.exit(0)
 
 const message = String(input.last_assistant_message ?? '')
@@ -27,7 +26,7 @@ const unclearLines = needsYouLines(message).filter(line => QUESTION_LINE.test(li
 if (unclearLines.length > 0)
   block(`These Needs you lines carry a path or backticks:\n${unclearLines.join('\n')}\nPut them in plain words – the problem, then a recommendation. ${REWRITE}`)
 
-function turnUsedTool(transcriptPath) {
+function isWorkingTurn(transcriptPath) {
   let rows
   try {
     rows = readFileSync(transcriptPath, 'utf8').trimEnd().split('\n')
@@ -35,7 +34,6 @@ function turnUsedTool(transcriptPath) {
   catch {
     return false
   }
-  // The turn starts at the last user row that isn't a tool result.
   for (let index = rows.length - 1; index >= 0; index--) {
     let row
     try {

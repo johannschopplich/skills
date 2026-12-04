@@ -10,12 +10,12 @@ import { readHookInput } from './hook-input.mjs'
 const input = await readHookInput()
 
 // Pasted text and code fences quote a skill rather than invoke it.
-const prompt = String(input?.prompt ?? '')
+const prompt = String(input.prompt ?? '')
   .replace(/\r\n/g, '\n')
   .replace(/<pasted_content\b[\s\S]*?<\/pasted_content[^>]*>/g, '')
   .replace(/^[ \t]*```[\s\S]*?\n[ \t]*```/gm, '')
 // Personal skills win over project skills of the same name, as in Claude Code.
-const skillRoots = [join(homedir(), '.claude/skills'), join(input?.cwd ?? process.cwd(), '.claude/skills')]
+const skillRoots = [join(homedir(), '.claude/skills'), join(input.cwd ?? process.cwd(), '.claude/skills')]
 
 // A mention is a `/name` opening any line but the first, which Claude Code has already expanded; the rest of its line is its args.
 const argsByName = new Map()

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// PreToolUse hook on Bash.
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -22,8 +21,8 @@ if (pushes.length === 0)
 if (findGitPushes(commands.slice(0, 1), cwd).length === 0 || commands.slice(1).some(({ isPiped }) => !isPiped))
   deny('Run `git push` as its own Bash call, with nothing chained before or after it but an output filter.')
 
-const closingComment = comments.at(-1) ?? ''
-if (EXEMPTION.test(closingComment) && command.trimEnd().endsWith(closingComment.trimEnd()))
+const lastComment = comments.at(-1) ?? ''
+if (EXEMPTION.test(lastComment) && command.trimEnd().endsWith(lastComment.trimEnd()))
   process.exit(0)
 
 // The hook can't expand a variable, so `git -C "$REPO"` points nowhere and would find no branch to check.
@@ -44,7 +43,7 @@ function deny(reason) {
   process.exit(0)
 }
 
-// `--tags` alone sends no branch; a source that isn't a local branch is checked under its own name, which has no record.
+// A source other than a local branch or a tag finds no record.
 function pushedBranches(directory, args) {
   if (isNoOpPush(args))
     return []
@@ -64,7 +63,7 @@ function pushedBranches(directory, args) {
     .filter(source => !source.startsWith('refs/tags/'))
 }
 
-// A branch is reviewed when its record names its tip, or when its whole diff is the recorded one's patch after a rebase or a fold.
+// A rebase or a fold keeps the recorded patch, so a whole diff matching it counts as reviewed.
 function isReviewed(directory, branch) {
   const tip = git(directory, 'rev-parse', `refs/heads/${branch}`)
   if (!tip)
