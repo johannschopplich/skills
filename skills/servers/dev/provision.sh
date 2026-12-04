@@ -158,6 +158,10 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
   "enabledPlugins": {
     "cowork-plugin-management@synced": false
   },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus",
+    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"
+  },
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -165,6 +169,27 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
           {
             "type": "command",
             "command": "node ~/.claude/hooks/skill-mentions.mjs"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/status-block.mjs"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/review-before-push.mjs"
           }
         ]
       }
