@@ -5,14 +5,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
+import { readHookInput } from './hook-input.mjs'
 
-let input
-try {
-  input = JSON.parse(readFileSync(0, 'utf8'))
-}
-catch {
-  process.exit(0)
-}
+const input = await readHookInput()
 
 // Pasted text and code fences quote a skill rather than invoke it.
 const prompt = String(input?.prompt ?? '')
