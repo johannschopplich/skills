@@ -1,5 +1,7 @@
 # Standards Axis
 
+Judge whether the diff is built the way this repo writes code.
+
 ## Sources
 
 Name a missing source in `note` and carry on. Done when every standard the diff touches is named with its source.
