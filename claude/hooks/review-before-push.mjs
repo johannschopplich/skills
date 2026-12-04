@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // PreToolUse hook on Bash.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
 import { findGitPushes, isNoOpPush, parseCommands, pushRefspecs } from './shell-commands.mjs'
@@ -66,19 +66,32 @@ function isReviewed(directory, branch) {
   const upstream = git(directory, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', `${branch}@{upstream}`) || defaultBranch
   if (upstream && git(directory, 'rev-list', '--count', `${upstream}..${tip}`) === '0')
     return true
-  let reviewedHead, reviewedBase
-  try {
-    [reviewedHead, reviewedBase] = readFileSync(join(resolve(directory, git(directory, 'rev-parse', '--git-common-dir')), 'code-review', `${branch}.txt`), 'utf8').trim().split('\n')
-  }
-  catch {
-    return false
-  }
-  if (reviewedHead === tip)
+  const records = readRecords(join(resolve(directory, git(directory, 'rev-parse', '--git-common-dir')), 'code-review'))
+  // A branch can be reviewed under another name, like a worktree branch fast-forwarded into `main`.
+  if ([...records.values()].some(([reviewedHead]) => reviewedHead === tip))
     return true
+  const [reviewedHead, reviewedBase] = records.get(branch) ?? []
+  if (!reviewedHead)
+    return false
   // code-review records its base as the merge-base with the default branch, not the upstream.
   const mergeBase = git(directory, 'merge-base', defaultBranch || upstream, tip)
   const reviewedPatch = reviewedBase && patchId(directory, reviewedBase, reviewedHead)
   return Boolean(reviewedPatch && mergeBase) && reviewedPatch === patchId(directory, mergeBase, tip)
+}
+
+// Records sit at `<branch>.txt`, so a branch name with a slash nests them.
+function readRecords(recordDirectory) {
+  try {
+    return new Map(readdirSync(recordDirectory, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.endsWith('.txt'))
+      .map((entry) => {
+        const path = join(entry.parentPath, entry.name)
+        return [relative(recordDirectory, path).slice(0, -'.txt'.length), readFileSync(path, 'utf8').trim().split('\n')]
+      }))
+  }
+  catch {
+    return new Map()
+  }
 }
 
 function git(directory, ...args) {

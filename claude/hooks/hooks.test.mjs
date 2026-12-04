@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { findGitPushes, isNoOpPush, parseCommands, pushRefspecs } from './shell-commands.mjs'
 
@@ -103,6 +103,11 @@ describe('review-before-push', () => {
     git(repo, 'tag', 'feat')
     assert.equal(isDenied(repo, 'git push --all'), false)
   })
+  it('passes a tip recorded under review/feat', () => {
+    const repo = createRepo()
+    writeRecord(repo, 'review/feat')
+    assert.equal(isDenied(repo, 'git push'), false)
+  })
   it('passes a chained command without a push', () => assert.equal(isDenied(createRepo(), 'git status && echo ok'), false))
   it('passes an already pushed branch', () => {
     const repo = createRepo()
@@ -169,9 +174,10 @@ function createRepo() {
   return repo
 }
 
-function writeRecord(repo) {
-  mkdirSync(join(repo, '.git/code-review'), { recursive: true })
-  writeFileSync(join(repo, '.git/code-review/feat.txt'), `${git(repo, 'rev-parse', 'HEAD')}\n${git(repo, 'merge-base', 'origin/main', 'HEAD')}\n`)
+function writeRecord(repo, branch = 'feat') {
+  const recordPath = join(repo, '.git/code-review', `${branch}.txt`)
+  mkdirSync(dirname(recordPath), { recursive: true })
+  writeFileSync(recordPath, `${git(repo, 'rev-parse', 'HEAD')}\n${git(repo, 'merge-base', 'origin/main', 'HEAD')}\n`)
 }
 
 function git(directory, ...args) {
