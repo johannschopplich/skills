@@ -44,7 +44,4 @@ They follow the plugins' [lines](#plugins). A change across them releases in ord
 
 ## Docs
 
-The Kirby Tools plugins document in `~/Projects/kirby.tools`: `content/1.docs/<n>.<product>/`, the website changelog in `content/<n>.<product>/changelog/`, the agent skill in `server/assets/skills/kirby-<product>/SKILL.md`. A feature or release is done once its docs edit is there. Read `kirby.tools/.claude/skills/kirby-tools-content/SKILL.md` before writing.
-
-- **Editor-first** – keep the gotcha a reader trips over; drop implementation detail an editor never meets.
-- **One Kirby version** – the docs describe Kirby 6 without naming it. No other major or minor version appears, not even as a caveat for a feature Kirby 5 lacks.
+The Kirby Tools plugins document in `~/Projects/kirby.tools`: `content/1.docs/<n>.<product>/`, the website changelog in `content/<n>.<product>/changelog/`, the agent skill in `server/assets/skills/kirby-<product>/SKILL.md`. A feature or release is done once its docs edit is there. Read `kirby.tools/.claude/skills/kirby-tools-content/SKILL.md` before writing. The docs keep the gotcha a reader trips over and drop implementation detail an editor never meets.
