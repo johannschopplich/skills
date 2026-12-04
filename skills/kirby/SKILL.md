@@ -18,7 +18,7 @@ Refresh the clone in `/tmp`, or clone it there shallow from `https://github.com/
 
 - **Panel** – a project's `vendor/getkirby/cms` has the PHP `src/` but only `panel/dist`: read the Panel from a clone's `panel/src/`.
 - **Shallow** – a "since" version needs the tag or the full history.
-- **Pinned ref** – `kirby.tools/layers/kirby-panel/kirby/` holds the Kirby source at the commit its `kirby.json` pins (`pnpm kirby-panel:fetch`): read it for work on that layer.
+- **Pinned ref** – work on `kirby.tools/layers/kirby-panel/` reads the Kirby source in its `kirby/` checkout, not a clone.
 
 ## Helper Packages
 
