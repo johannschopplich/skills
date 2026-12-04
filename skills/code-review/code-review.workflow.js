@@ -3,8 +3,8 @@ export const meta = {
   name: 'code-review',
   description: 'Review a diff along six axes in fresh contexts, refute every finding, and return a verdict',
   phases: [
-    { title: 'Review', detail: 'one read-only agent per axis', model: 'opus' },
-    { title: 'Refute', detail: 'one skeptic per axis with findings or comment keeps', model: 'opus' },
+    { title: 'Review', detail: 'one read-only agent per axis' },
+    { title: 'Refute', detail: 'one skeptic per axis with findings or comment keeps' },
   ],
 }
 
@@ -156,7 +156,7 @@ ${JSON.stringify(keeps, null, 2)}
 async function reviewAxis(axis) {
   try {
     const schema = axis === 'comments' ? COMMENTS_FINDINGS : FINDINGS
-    const result = await agent(reviewPrompt(axis), { label: `review:${axis}`, phase: 'Review', schema, model: 'opus' })
+    const result = await agent(reviewPrompt(axis), { label: `review:${axis}`, phase: 'Review', schema })
     return { axis, review: result }
   }
   catch (error) {
@@ -173,7 +173,7 @@ async function refuteAxis({ axis, review, error }) {
     return { axis, findings, note: review.note }
   let refutation = null
   try {
-    refutation = await agent(refutePrompt(axis, findings, keeps), { label: `refute:${axis}`, phase: 'Refute', schema: VERDICTS, model: 'opus' })
+    refutation = await agent(refutePrompt(axis, findings, keeps), { label: `refute:${axis}`, phase: 'Refute', schema: VERDICTS })
   }
   catch {}
   const verdictById = new Map((refutation?.verdicts ?? []).map(entry => [entry.id, entry]))

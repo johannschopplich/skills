@@ -30,7 +30,7 @@ Every command runs in the repo or worktree root.
    - `axes` – optional, an array
    - `context` – what the diff can't show (whose code it is, product decisions already accepted)
 
-   Without the Workflow tool: one Agent per axis in a single message, each started with a fresh context window, with the script's prompts, then one skeptic per axis with findings or comment keeps, every Agent on `model: 'opus'`, the verdicts merged as the script's `refuteAxis` merges them, and the verdict per Report.
+   Without the Workflow tool: one Agent per axis in a single message, each started with a fresh context window, with the script's prompts, then one skeptic per axis with findings or comment keeps, the verdicts merged as the script's `refuteAxis` merges them, and the verdict per Report.
    Wait for the workflow, or every fallback Agent, to return – an axis still running is pending, not empty – then write the result to `<report dir>/verdicts.json`.
 5. **Record.** Only for a run whose fixed point is the merge-base with the default branch's remote or the recorded head, that ran every axis but `spec` and `prose`, which need their input, ended on a verdict other than `incomplete`, and ran on a branch, never a detached HEAD. Then overwrite `$(git rev-parse --git-common-dir)/code-review/<branch>.txt` with the reviewed head SHA and its merge-base, one per line; `mkdir -p` the parent. The push hook in `claude/hooks/review-before-push.mjs` reads this file, so its path and two lines stay as they are.
 6. **Report.**
