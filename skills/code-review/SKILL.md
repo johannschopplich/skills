@@ -32,7 +32,7 @@ Every command runs in the repo or worktree root.
 
    Without the Workflow tool: one Agent per axis in a single message, each started with a fresh context window, with the script's prompts, then one skeptic per axis with findings or comment keeps, every Agent on `model: 'opus'`, the verdicts merged as the script's `refuteAxis` merges them, and the verdict per Report.
    Wait for the workflow, or every fallback Agent, to return – an axis still running is pending, not empty – then write the result to `<report dir>/verdicts.json`.
-5. **Record.** Only for a run that had no fixed point argument, covered every axis (`spec` optional), ended on a verdict other than `incomplete`, and ran on a branch, never a detached HEAD. Then overwrite `$(git rev-parse --git-common-dir)/code-review/<branch>.txt` with the reviewed head SHA and its merge-base, one per line; `mkdir -p` the parent.
+5. **Record.** Only for a run whose fixed point is the merge-base with the default branch's remote or the recorded head, that ran every axis but `spec` and `prose`, which need their input, ended on a verdict other than `incomplete`, and ran on a branch, never a detached HEAD. Then overwrite `$(git rev-parse --git-common-dir)/code-review/<branch>.txt` with the reviewed head SHA and its merge-base, one per line; `mkdir -p` the parent. The push hook in `claude/hooks/review-before-push.mjs` reads this file, so its path and two lines stay as they are.
 6. **Report.**
 
 Review at boundaries – a finished slice, an MR, a release – and pass `axes` for a subset (a comment-only commit: `['comments']`).
@@ -85,6 +85,7 @@ An applied fix is Done once it passes push-right's Verification; a failing one b
 - Then stop:
   - A fix the re-review finds worse than the reviewed side is undone the way it landed: another fixup of the same commit, a new commit, or the edit reverted in place. Its finding becomes a Decision, whatever the severity.
   - Fold the fixups: `git rebase --autosquash --autostash --keep-base <upstream>`, `<upstream>` being the pushed branch head, else the fixed point. Staged changes, a commit past the first review's head this run didn't make, or a conflict (`git rebase --abort`) leaves the fold as a tray item.
+  - When step 5 wrote a record, rewrite its head line with HEAD once the fixes land, folded or not, unless HEAD carries a commit this run didn't make.
   - Surviving blocker and major findings become Decisions.
   - Name what another pass would still cover.
 - End on the push-right brief; when a skill that loaded `push-right` invoked it, return the Review line, Done lines, Decisions, and any fold item instead.
