@@ -67,6 +67,8 @@ Ja, genau – gilt gleichermaßen. Hab ich gelöscht. ✅
 
 ## PR/MR Descriptions
 
+Two to four sentences in all by default; a step below takes room only when the change has it.
+
 1. **Intent.** One or two prose sentences open it: what and why.
 2. **Evidence.** Before and after for what users see; what was checked beyond CI, and what couldn't be.
 3. **Cause.** A fix whose cause the diff doesn't show gets sections for cause and fix, with the proof: the warning, a diagram.
