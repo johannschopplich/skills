@@ -21,6 +21,7 @@ describe('findGitPushes', () => {
     ['cat<<\'END-X\' > notes.md\ngit push\nEND-X', []],
     ['git push # no-review: rename', [{ directory: '/repo', args: [] }]],
     ['git push origin feat 2>&1 | tail -5', [{ directory: '/repo', args: ['origin', 'feat'] }]],
+    ['git push 2>&1 origin other 3>&- > out.log', [{ directory: '/repo', args: ['origin', 'other'] }]],
     ['git push \\\n  origin feat > /dev/null', [{ directory: '/repo', args: ['origin', 'feat'] }]],
   ]
   for (const [command, expected] of cases)

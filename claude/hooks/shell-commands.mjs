@@ -56,12 +56,16 @@ export function parseCommands(command) {
     }
     else if (/[<>]/.test(character) && (word === null || /^\d+$/.test(word))) {
       word = null
+      const operatorStart = index
       while (/[<>&\d]/.test(command[index + 1] ?? ''))
         index++
-      while (command[index + 1] === ' ')
-        index++
-      while (index + 1 < command.length && !/[\s;&|()]/.test(command[index + 1]))
-        index++
+      // `>&1` duplicates a descriptor and takes no file.
+      if (!/&\d+$/.test(command.slice(operatorStart, index + 1))) {
+        while (command[index + 1] === ' ')
+          index++
+        while (index + 1 < command.length && !/[\s;&|()]/.test(command[index + 1]))
+          index++
+      }
     }
     else if (character === '\n' && heredocDelimiters.length > 0) {
       endWord()
