@@ -1,14 +1,14 @@
 // Runs the code review's axes in parallel, then one refute pass per axis, and computes the verdict.
 export const meta = {
   name: 'code-review',
-  description: 'Review a diff along five axes in fresh contexts, refute every finding, and return a verdict',
+  description: 'Review a diff along six axes in fresh contexts, refute every finding, and return a verdict',
   phases: [
     { title: 'Review', detail: 'one read-only agent per axis', model: 'opus' },
     { title: 'Refute', detail: 'one skeptic per axis with findings or comment keeps', model: 'opus' },
   ],
 }
 
-const AXIS_PREFIXES = { standards: 'ST', spec: 'SP', comments: 'CM', tests: 'TS', correctness: 'CR' }
+const AXIS_PREFIXES = { standards: 'ST', spec: 'SP', prose: 'PS', comments: 'CM', tests: 'TS', correctness: 'CR' }
 const ALL_AXES = Object.keys(AXIS_PREFIXES)
 
 const FINDINGS = {
@@ -82,6 +82,7 @@ const {
   base,
   head,
   spec = null,
+  proseFiles = [],
   commentsFile = null,
   reportDir,
   axes = ALL_AXES,
@@ -90,7 +91,7 @@ const {
   redChecks = [],
 } = args
 
-const axesToRun = axes.filter(axis => ALL_AXES.includes(axis) && (axis !== 'spec' || spec))
+const axesToRun = axes.filter(axis => ALL_AXES.includes(axis) && (axis !== 'spec' || spec) && (axis !== 'prose' || proseFiles.length > 0))
 const unknownAxes = axes.filter(axis => !ALL_AXES.includes(axis))
 if (unknownAxes.length > 0)
   log(`code-review: unknown axes ${unknownAxes.join(', ')} – expected ${ALL_AXES.join(', ')}`)
@@ -113,6 +114,7 @@ function reviewPrompt(axis) {
   const prefix = AXIS_PREFIXES[axis]
   const axisInputs = {
     spec: `Spec: ${spec}`,
+    prose: `Prose files: ${proseFiles.join(', ')}`,
     comments: `${commentsFile ? `The added comment lines are listed in ${commentsFile}. ` : ''}Return every keep in \`keeps\`.`,
   }
   return `You are the ${axis} axis of a code review. Read ${skillDir}/axes/${axis}.md and follow it.
