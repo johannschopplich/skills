@@ -72,6 +72,7 @@ Each surviving finding takes the first route that matches:
 | `plausible`, blocker or major | Decision |
 | `plausible`, minor or nit | no Decision – it stays a line in `report.md` |
 | `confirmed` behavior change with `proof: said` | Decision |
+| `confirmed`, its fix costing more than the risk it removes | Decision when blocker or major, else a line in `report.md` |
 | any other `confirmed` | applied, a `choice` as its fix under push-right's Apply |
 
 An applied fix is Done once it passes push-right's Verification; a failing one becomes a Decision.
