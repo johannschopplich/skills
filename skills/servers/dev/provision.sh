@@ -159,8 +159,7 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
     "cowork-plugin-management@synced": false
   },
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "opus",
-    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
   },
   "hooks": {
     "UserPromptSubmit": [
