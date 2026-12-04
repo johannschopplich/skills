@@ -120,6 +120,7 @@ describe('review-before-push', () => {
     assert.equal(isDenied(repo, 'git push 2>&1 | tail -5'), false)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x | git push'), true)
+    assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push # no-review: rename'), true)
   })
   it('denies an unrecorded branch other than the checked-out one', () => {
     const repo = createRepo()

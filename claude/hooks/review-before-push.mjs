@@ -15,13 +15,16 @@ const command = String(input.tool_input?.command ?? '')
 const cwd = input.cwd ?? process.cwd()
 const { commands, comments } = parseCommands(command)
 const pushes = findGitPushes(commands, cwd)
-const closingComment = comments.at(-1) ?? ''
-if (pushes.length === 0 || (EXEMPTION.test(closingComment) && command.trimEnd().endsWith(closingComment.trimEnd())))
+if (pushes.length === 0)
   process.exit(0)
 
 // The hook sees the refs before the call runs, so a commit or rebase chained ahead of the push would go out unchecked.
 if (findGitPushes(commands.slice(0, 1), cwd).length === 0 || commands.slice(1).some(({ isPiped }) => !isPiped))
   deny('Run `git push` as its own Bash call, with nothing chained before or after it but an output filter.')
+
+const closingComment = comments.at(-1) ?? ''
+if (EXEMPTION.test(closingComment) && command.trimEnd().endsWith(closingComment.trimEnd()))
+  process.exit(0)
 
 const unreviewedBranches = pushes
   .flatMap(({ directory, args }) => pushedBranches(directory, args).map(branch => ({ directory, branch })))
