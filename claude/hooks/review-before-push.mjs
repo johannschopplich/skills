@@ -26,6 +26,11 @@ const closingComment = comments.at(-1) ?? ''
 if (EXEMPTION.test(closingComment) && command.trimEnd().endsWith(closingComment.trimEnd()))
   process.exit(0)
 
+// The hook can't expand a variable, so `git -C "$REPO"` points nowhere and would find no branch to check.
+const directoriesWithoutRepo = pushes.map(({ directory }) => directory).filter(directory => !git(directory, 'rev-parse', '--git-dir'))
+if (directoriesWithoutRepo.length > 0)
+  deny(`No repo found at ${directoriesWithoutRepo.join(', ')} – a \`git -C\` path must be literal.`)
+
 const unreviewedBranches = pushes
   .flatMap(({ directory, args }) => pushedBranches(directory, args).map(branch => ({ directory, branch })))
   .filter(({ directory, branch }) => !isReviewed(directory, branch))

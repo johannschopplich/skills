@@ -91,6 +91,7 @@ describe('review-before-push', () => {
     const repo = createRepo()
     assert.equal(isDenied(repo, 'git push -u origin feat # no-review: rename'), false)
     assert.equal(isDenied(repo, '# no-review: rename\ngit push -u origin feat'), true)
+    assert.equal(isDenied(repo, 'git -C "$REPO" push # no-review: rename'), false)
   })
   it('passes a deletion and a tags-only push', () => {
     const repo = createRepo()
@@ -109,6 +110,7 @@ describe('review-before-push', () => {
     writeRecord(repo, 'review/feat')
     assert.equal(isDenied(repo, 'git push'), false)
   })
+  it('denies a push from an unexpanded "$REPO"', () => assert.equal(isDenied(createRepo(), 'git -C "$REPO" push'), true))
   it('passes a chained command without a push', () => assert.equal(isDenied(createRepo(), 'git status && echo ok'), false))
   it('passes an already pushed branch', () => {
     const repo = createRepo()
