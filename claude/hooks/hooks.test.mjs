@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, it } from 'node:test'
+import { after, describe, it } from 'node:test'
 import { findGitPushes, isNoOpPush, parseCommands, pushRefspecs } from './shell-commands.mjs'
 
 const hooksDirectory = import.meta.dirname
+const temporaryDirectories = []
+after(() => temporaryDirectories.forEach(directory => rmSync(directory, { recursive: true, force: true })))
 
 describe('findGitPushes', () => {
   const cases = [
     ['git push', [{ directory: '/repo', args: [] }]],
     ['git -C "my dir" push origin main', [{ directory: '/repo/my dir', args: ['origin', 'main'] }]],
+    ['git -C ~/repo push', [{ directory: join(homedir(), 'repo'), args: [] }]],
     ['FOO=1 git --no-pager -c a=b push -u origin feat', [{ directory: '/repo', args: ['-u', 'origin', 'feat'] }]],
     ['git status\ngit push --force-with-lease', [{ directory: '/repo', args: ['--force-with-lease'] }]],
     ['echo "git push" && grep -n "git push" notes.md', []],
@@ -25,7 +28,7 @@ describe('findGitPushes', () => {
     ['git push \\\n  origin feat > /dev/null', [{ directory: '/repo', args: ['origin', 'feat'] }]],
   ]
   for (const [command, expected] of cases)
-    it(`finds ${expected.length} pushes in ${JSON.stringify(command)}`, () => assert.deepEqual(findGitPushes(parseCommands(command).commands, '/repo'), expected))
+    it(`finds ${expected.length} push${expected.length === 1 ? '' : 'es'} in ${JSON.stringify(command)}`, () => assert.deepEqual(findGitPushes(parseCommands(command).commands, '/repo'), expected))
 })
 
 describe('parseCommands', () => {
@@ -65,6 +68,7 @@ describe('status-block', () => {
     ['a working turn ending on Nothing open', toolTurnTranscriptPath, 'Pushed.\n\nNothing open.', false],
     ['a working turn followed by an isMeta user row', metaRowTranscriptPath, 'All done.', true],
     ['a working turn without the block', toolTurnTranscriptPath, 'All done.', true],
+    ['a Needs you question with backticks', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Push `x`? Recommendation a.', true],
     ['a working turn naming a heading mid-sentence', toolTurnTranscriptPath, 'Left it **Done** in the tracker.', true],
     ['a working turn with the block', toolTurnTranscriptPath, 'Text\n\n**Done**\n- Fixed it.', false],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
@@ -92,6 +96,7 @@ describe('review-before-push', () => {
     const repo = createRepo()
     assert.equal(isDenied(repo, 'git push -u origin feat # no-review: rename'), false)
     assert.equal(isDenied(repo, '# no-review: rename\ngit push -u origin feat'), true)
+    assert.equal(isDenied(repo, 'git push -u origin feat # no-review:'), true)
     assert.equal(isDenied(repo, 'git -C "$REPO" push # no-review: rename'), false)
   })
   it('passes a deletion and a tags-only push', () => {
@@ -99,11 +104,19 @@ describe('review-before-push', () => {
     assert.equal(isDenied(repo, 'git push origin --delete feat'), false)
     assert.equal(isDenied(repo, 'git push --tags'), false)
   })
+  it('passes a tag pushed by name', () => {
+    const repo = createRepo()
+    git(repo, 'tag', 'v1')
+    assert.equal(isDenied(repo, 'git push origin v1'), false)
+  })
   it('denies a branch pushed along with tags', () => assert.equal(isDenied(createRepo(), 'git push origin feat --tags'), true))
   it('passes --all for a recorded branch sharing its name with a tag', () => {
     const repo = createRepo()
     writeRecord(repo)
+    git(repo, 'checkout', '-q', '--detach')
+    commit(repo, 's.txt', 's')
     git(repo, 'tag', 'feat')
+    git(repo, 'checkout', '-q', 'feat')
     assert.equal(isDenied(repo, 'git push --all'), false)
   })
   it('passes a tip recorded under review/feat', () => {
@@ -123,6 +136,7 @@ describe('review-before-push', () => {
     writeRecord(repo)
     assert.equal(isDenied(repo, 'git push 2>&1 | tail -5'), false)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push'), true)
+    assert.equal(isDenied(repo, 'git push && git commit --allow-empty -m x'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x | git push'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push # no-review: rename'), true)
   })
@@ -141,6 +155,7 @@ describe('review-before-push', () => {
     const repo = createRepo()
     writeRecord(repo)
     git(repo, 'push', '-q', '-u', 'origin', 'feat')
+    // Without `origin/HEAD`, the merge-base falls back to `origin/main`.
     git(repo, 'remote', 'set-head', 'origin', '--delete')
     git(repo, 'checkout', '-q', 'main')
     commit(repo, 'm.txt', 'main')
@@ -154,9 +169,15 @@ describe('review-before-push', () => {
 })
 
 function writeTranscript(rows) {
-  const path = join(mkdtempSync(join(tmpdir(), 'hooks-test-')), 'transcript.jsonl')
+  const path = join(createTemporaryDirectory(), 'transcript.jsonl')
   writeFileSync(path, rows.map(row => JSON.stringify(row)).join('\n'))
   return path
+}
+
+function createTemporaryDirectory() {
+  const directory = mkdtempSync(join(tmpdir(), 'hooks-test-'))
+  temporaryDirectories.push(directory)
+  return directory
 }
 
 function runHook(file, input) {
@@ -164,11 +185,12 @@ function runHook(file, input) {
 }
 
 function createRepo() {
-  const directory = mkdtempSync(join(tmpdir(), 'hooks-test-'))
+  const directory = createTemporaryDirectory()
   const remote = join(directory, 'remote.git')
   const repo = join(directory, 'work')
   git(directory, 'init', '-q', '--bare', '-b', 'main', remote)
   git(directory, 'clone', '-q', remote, repo)
+  // The patch-id comparison must hold even when the user's diffs are colored.
   git(repo, 'config', 'color.diff', 'always')
   git(repo, 'checkout', '-q', '-b', 'main')
   commit(repo, 'init.txt', 'init')
