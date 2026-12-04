@@ -20,5 +20,5 @@
 ## Output
 
 - Use a spaced en dash (–), never an em dash (—), everywhere but code string literals.
-- In the main session, a turn that did work ends on **Needs you** (`Q1 a/b`: the problem in plain words, then a recommendation), **Done**, **Waiting on**, **Next** (every open step toward the session's goal), one line per item in plain words, without paths. Empty sections are left out; all empty → `Nothing open.` The newest list supersedes earlier ones, across compaction too.
+- In the main session, a turn that did work ends on **Needs you** (`Q1 a/b`: the problem in plain words, then a recommendation), **Done**, **Waiting on**, **Next** (only the steps the session's goal still needs, nothing optional), one line per item in plain words, without paths. Empty sections are left out; all empty → `Nothing open.` The newest list supersedes earlier ones, across compaction too.
 - A recommendation takes the clean end state now – rename or delete outright – whatever the token cost or churn.
