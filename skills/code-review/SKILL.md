@@ -32,7 +32,7 @@ Every command runs in the repo or worktree root.
 
    Without the Workflow tool: one Agent per axis in a single message, each started with a fresh context window, with the script's prompts, then one skeptic per axis with findings or comment keeps, the verdicts merged as the script's `refuteAxis` merges them, and the verdict per Report.
    Wait for the workflow, or every fallback Agent, to return – an axis still running is pending, not empty – then write the result to `<report dir>/verdicts.json`.
-5. **Record.** Only for a run whose fixed point is the merge-base with the default branch's remote or the recorded head, that ran every axis but `spec` and `prose`, which need their input, ended on a verdict other than `incomplete`, and ran on a branch, never a detached HEAD. Then overwrite `$(git rev-parse --git-common-dir)/code-review/<branch>.txt` with the reviewed head SHA and its merge-base, one per line; `mkdir -p` the parent. The push hook in `claude/hooks/review-before-push.mjs` reads this file, so its path and two lines stay as they are.
+5. **Record.** Only for a run whose fixed point is the merge-base with the default branch's remote or the recorded head, that covered every axis (`spec` and `prose` optional – they need their input), ended on a verdict other than `incomplete`, and ran on a branch, never a detached HEAD. Then overwrite `$(git rev-parse --git-common-dir)/code-review/<branch>.txt` with the reviewed head SHA and its merge-base, one per line; `mkdir -p` the parent. The push hook in `claude/hooks/review-before-push.mjs` reads this file, so its path and two lines stay as they are.
 6. **Report.**
 
 Review at boundaries – a finished slice, an MR, a release – and pass `axes` for a subset (a comment-only commit: `['comments']`).
