@@ -14,7 +14,7 @@ They load **push-right** – install it alongside. **implement** and **code-revi
 
 - [**push-right**](skills/push-right/SKILL.md) – the shared doctrine: non-destructive work first, verify against a baseline, every irreversible step behind one checkpoint.
 - [**/implement**](skills/implement/SKILL.md) – a spec, ticket, or conversation, built test-first, a commit per theme, reviewed by **code-review**. Needs Matt Pocock's `tdd`.
-- [**code-review**](skills/code-review/SKILL.md) – six axes in fresh contexts, every finding refuted, a verdict: ship, fix, or incomplete. On your own branch it applies the fixes and re-reviews once. Replaces Matt Pocock's `code-review`, carries his 12 smells verbatim, needs his `tdd`, `writing-for-agents`, and `domain-modeling`, and **writing-docs** for doc pages.
+- [**code-review**](skills/code-review/SKILL.md) – six axes in fresh contexts, every finding refuted, a verdict: ship, fix, or incomplete. On your own branch it applies the fixes and re-reviews once. Replaces Matt Pocock's `code-review`, carries his 12 smells verbatim, needs his `tdd`, `writing-for-agents`, and `domain-modeling`, and **writing-docs** for doc pages and **writing-agents-md** for `AGENTS.md` files.
 - [**mr-shepherd**](skills/mr-shepherd/SKILL.md) – a teammate's MR or PR, ticket, or stack to ready-to-ship: review, thread triage, fixes or inline drafts.
 
 ## Standalone
@@ -36,7 +36,7 @@ Tied to my machine and folders – a reference, not an install.
 
 ## Setup
 
-[`claude/`](claude/) holds my global `CLAUDE.md`, rules, and hooks: one runs a `/skill` typed mid-prompt, the others hold a working turn to its status block and a push to a code review. Register them in `~/.claude/settings.json` yourself; my dev server gets them from its managed settings. `install.sh` links them into `~/.claude` and every skill into `~/.agents/skills`. On macOS it also registers the [Apple Mail MCP](https://github.com/patrickfreyer/apple-mail-mcp) with sending blocked. [`skills.txt`](skills.txt) lists the third-party skills my dev server adds.
+[`claude/`](claude/) holds my global `CLAUDE.md`, rules, and hooks: one runs a `/skill` typed mid-prompt, the others hold a working turn to its status block and a push to a code review. `install.sh` links them into `~/.claude` and every skill into `~/.agents/skills`. Register the hooks in `~/.claude/settings.json` yourself; my dev server gets them from its managed settings. On macOS `install.sh` also registers the [Apple Mail MCP](https://github.com/patrickfreyer/apple-mail-mcp) with sending blocked. [`skills.txt`](skills.txt) lists the third-party skills my dev server adds.
 
 ```sh
 git clone https://github.com/johannschopplich/skills.git ~/skills && ~/skills/install.sh
