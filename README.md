@@ -24,6 +24,7 @@ They load **push-right** – install it alongside. **implement** and **code-revi
 - [**writing-docs**](skills/writing-docs/SKILL.md) – doc pages, READMEs, changelogs, and migration guides: the contract the docs state, headings by job, a debloat pass that lists the numbers and identifiers a cut lost. Needs **writing-for-developers**.
 - [**writing-agents-md**](skills/writing-agents-md/SKILL.md) – `AGENTS.md` files: where each line belongs, from nowhere to the nearest `AGENTS.md`, the shape, and a pass that asks you which of two contradicting lines wins. Needs Matt Pocock's `writing-for-agents`.
 - [**/audit-prompt**](skills/audit-prompt/SKILL.md) – audit a prompt an app sends to a Claude or OpenAI model.
+- [**dependencies**](skills/dependencies/SKILL.md) – a Node dependency upgrade with taze, TypeScript held on 6, and release gates cleared by exact-version excludes instead of pins.
 - [**/generate-tailwind-shades**](skills/generate-tailwind-shades/SKILL.md) – Tailwind v4 OKLCH palettes anchored at shade 500.
 
 ## Personal
