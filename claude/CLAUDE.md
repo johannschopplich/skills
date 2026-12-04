@@ -12,6 +12,10 @@
 - Work in the checkout; a worktree only when I or a skill asks.
 - Commit messages: subject only, Conventional Commits, English; one theme per commit, `fix` only for code.
 
+## Scope
+
+- A change to a pattern that sibling repos share names the siblings that carry it and aligns them in the same pass.
+
 ## Verification
 
 - Verify your work yourself – a CLI, the tests, the app in a browser. This standing ask covers browser and preview tools.
