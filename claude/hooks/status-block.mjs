@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
 
-const STATUS_HEADING = /\*\*(?:Needs you|Done|Waiting on|Next)\*\*|^Nothing open\.?$/m
+const STATUS_HEADING = /^\*\*(?:Needs you|Done|Waiting on|Next)\*\*|^Nothing open\.?$/m
 const SECTION_HEADING = /^\*\*(Needs you|Done|Waiting on|Next)\*\*/
 // A backtick or a path.
 const UNCLEAR_MARK = /`|(?:^|\s)(?:~|\.{1,2})?\/[\w.-]+\/|\b[\w-]+\/[\w./-]+\.[a-z]{1,4}\b/

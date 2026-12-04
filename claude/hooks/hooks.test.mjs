@@ -65,6 +65,7 @@ describe('status-block', () => {
     ['a working turn ending on Nothing open', toolTurnTranscriptPath, 'Pushed.\n\nNothing open.', false],
     ['a working turn followed by an isMeta user row', metaRowTranscriptPath, 'All done.', true],
     ['a working turn without the block', toolTurnTranscriptPath, 'All done.', true],
+    ['a working turn naming a heading mid-sentence', toolTurnTranscriptPath, 'Left it **Done** in the tracker.', true],
     ['a working turn with the block', toolTurnTranscriptPath, 'Text\n\n**Done**\n- Fixed it.', false],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
     ['a plain Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Push the fix now? Recommendation a.', false],
