@@ -25,13 +25,10 @@ describe('status-block', () => {
     ['a working turn ending on Nothing open', toolTurnTranscriptPath, 'Pushed.\n\nNothing open.', false],
     ['a working turn followed by an isMeta user row', metaRowTranscriptPath, 'All done.', true],
     ['a working turn without the block', toolTurnTranscriptPath, 'All done.', true],
-    ['a Needs you question with backticks', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Push `x`? Recommendation a.', true],
     ['a working turn naming a heading mid-sentence', toolTurnTranscriptPath, 'Left it **Done** in the tracker.', true],
     ['a working turn with the block', toolTurnTranscriptPath, 'Text\n\n**Done**\n- Fixed it.', false],
+    ['a working turn with a Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Keep `x`? Recommendation a.', false],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
-    ['a plain Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Push the fix now? Recommendation a.', false],
-    ['a Needs you question with a path', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Keep ~/Projects/x/y? Recommendation a.', true],
-    ['a skill brief table and tray', toolTurnTranscriptPath, '**Needs you** · `Q1 a, ship 1`\n| Q1 a | `x` | b |\n- 1. `push 3 commits to feat/x`', false],
   ]
   for (const [name, transcriptPath, message, isBlocked] of cases) {
     it(`${isBlocked ? 'blocks' : 'passes'} ${name}`, () => {

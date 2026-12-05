@@ -4,11 +4,6 @@ import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
 
 const STATUS_HEADING = /^\*\*(?:Needs you|Done|Waiting on|Next)\*\*|^Nothing open\.?$/m
-const SECTION_HEADING = /^\*\*(Needs you|Done|Waiting on|Next)\*\*/
-// A backtick or a path.
-const UNCLEAR_MARK = /`|(?:^|\s)(?:~|\.{1,2})?\/[\w.-]+\/|\b[\w-]+\/[\w./-]+\.[a-z]{1,4}\b/
-// The `Q1 a/b` lines CLAUDE.md shapes; a skill's brief puts its own tables and tray items under the same heading.
-const QUESTION_LINE = /^(?:[-*]|\d+\.)?\s*(?:\*\*)?Q\d/
 // A block can't change the message already sent, and the app folds every message but the last.
 const REWRITE = 'Write your final message again in full, the report included, so the last message stands on its own.'
 
@@ -21,10 +16,6 @@ if (input.stop_hook_active || !isWorkingTurn(input.transcript_path))
 const message = String(input.last_assistant_message ?? '')
 if (!STATUS_HEADING.test(message))
   block(`This turn did work, so it ends on the status block from CLAUDE.md: **Needs you**, **Done**, **Waiting on**, **Next**, or \`Nothing open.\` ${REWRITE}`)
-
-const unclearLines = needsYouLines(message).filter(line => QUESTION_LINE.test(line) && UNCLEAR_MARK.test(line))
-if (unclearLines.length > 0)
-  block(`These Needs you lines carry a path or backticks:\n${unclearLines.join('\n')}\nPut them in plain words – the problem, then a recommendation. ${REWRITE}`)
 
 function isWorkingTurn(transcriptPath) {
   let rows
@@ -55,17 +46,4 @@ function isWorkingTurn(transcriptPath) {
 function block(reason) {
   process.stdout.write(JSON.stringify({ decision: 'block', reason }))
   process.exit(0)
-}
-
-function needsYouLines(message) {
-  const lines = []
-  let isInNeedsYou = false
-  for (const line of message.split('\n')) {
-    const heading = line.match(SECTION_HEADING)?.[1]
-    if (heading)
-      isInNeedsYou = heading === 'Needs you'
-    else if (isInNeedsYou && line.trim())
-      lines.push(line.trim())
-  }
-  return lines
 }
