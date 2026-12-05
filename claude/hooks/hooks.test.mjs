@@ -23,6 +23,7 @@ describe('status-block', () => {
   ])
   const cases = [
     ['a working turn ending on Nothing open', toolTurnTranscriptPath, 'Pushed.\n\nNothing open.', false],
+    ['a working turn ending on a backticked Nothing open', toolTurnTranscriptPath, 'Pushed.\n\n`Nothing open.`', false],
     ['a working turn followed by an isMeta user row', metaRowTranscriptPath, 'All done.', true],
     ['a working turn without the block', toolTurnTranscriptPath, 'All done.', true],
     ['a working turn naming a heading mid-sentence', toolTurnTranscriptPath, 'Left it **Done** in the tracker.', true],
