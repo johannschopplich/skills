@@ -1,56 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, describe, it } from 'node:test'
-import { findGitPushes, isNoOpPush, parseCommands, pushRefspecs } from './shell-commands.mjs'
 
 const hooksDirectory = import.meta.dirname
 const temporaryDirectories = []
 after(() => temporaryDirectories.forEach(directory => rmSync(directory, { recursive: true, force: true })))
-
-describe('findGitPushes', () => {
-  const cases = [
-    ['git push', [{ directory: '/repo', args: [] }]],
-    ['git -C "my dir" push origin main', [{ directory: '/repo/my dir', args: ['origin', 'main'] }]],
-    ['git -C ~/repo push', [{ directory: join(homedir(), 'repo'), args: [] }]],
-    ['FOO=1 git --no-pager -c a=b push -u origin feat', [{ directory: '/repo', args: ['-u', 'origin', 'feat'] }]],
-    ['git status\ngit push --force-with-lease', [{ directory: '/repo', args: ['--force-with-lease'] }]],
-    ['echo "git push" && grep -n "git push" notes.md', []],
-    ['cat <<\'EOF\' > notes.md\ngit push\nEOF\necho done', []],
-    ['cat <<< x\ngit push\nx', [{ directory: '/repo', args: [] }]],
-    ['echo $((1 << 2))\ngit push', [{ directory: '/repo', args: [] }]],
-    ['cat<<\'END-X\' > notes.md\ngit push\nEND-X', []],
-    ['git push # no-review: rename', [{ directory: '/repo', args: [] }]],
-    ['git push origin feat 2>&1 | tail -5', [{ directory: '/repo', args: ['origin', 'feat'] }]],
-    ['git push 2>&1 origin other 3>&- > out.log', [{ directory: '/repo', args: ['origin', 'other'] }]],
-    ['git push \\\n  origin feat > /dev/null', [{ directory: '/repo', args: ['origin', 'feat'] }]],
-  ]
-  for (const [command, expected] of cases)
-    it(`finds ${expected.length} push${expected.length === 1 ? '' : 'es'} in ${JSON.stringify(command)}`, () => assert.deepEqual(findGitPushes(parseCommands(command).commands, '/repo'), expected))
-})
-
-describe('parseCommands', () => {
-  it('marks a filter after a pipe as piped', () => assert.deepEqual(
-    parseCommands('git push 2>&1 |& tail -5 || echo failed && echo ok').commands.map(({ isPiped }) => isPiped),
-    [false, true, false, false],
-  ))
-})
-
-describe('pushRefspecs', () => {
-  it('skips the values of push options', () => assert.deepEqual(pushRefspecs(['-o', 'ci.skip', 'origin', 'feat']), ['feat']))
-})
-
-describe('isNoOpPush', () => {
-  it('counts deletions and dry runs only', () => {
-    assert.equal(isNoOpPush([]), false)
-    assert.equal(isNoOpPush(['--force-with-lease']), false)
-    assert.equal(isNoOpPush(['origin', ':feat']), true)
-    assert.equal(isNoOpPush(['origin', ':old', 'feat']), false)
-    assert.equal(isNoOpPush(['--dry-run']), true)
-  })
-})
 
 describe('status-block', () => {
   const toolTurnTranscriptPath = writeTranscript([
@@ -91,7 +48,7 @@ describe('status-block', () => {
 describe('review-before-push', () => {
   const isDenied = (repo, command) => runHook('review-before-push.mjs', { cwd: repo, tool_input: { command } }).includes('"deny"')
 
-  it('denies a push without a record', () => assert.equal(isDenied(createRepo(), 'git push 2>&1 | tail -5'), true))
+  it('denies a push without a record', () => assert.equal(isDenied(createRepo(), 'git push'), true))
   it('passes a push only when # no-review: rename closes it', () => {
     const repo = createRepo()
     assert.equal(isDenied(repo, 'git push -u origin feat # no-review: rename'), false)
@@ -99,10 +56,12 @@ describe('review-before-push', () => {
     assert.equal(isDenied(repo, 'git push -u origin feat # no-review:'), true)
     assert.equal(isDenied(repo, 'git -C "$REPO" push # no-review: rename'), false)
   })
-  it('passes a deletion and a tags-only push', () => {
+  it('passes a deletion and a tags-only push, and denies a deletion beside a branch', () => {
     const repo = createRepo()
     assert.equal(isDenied(repo, 'git push origin --delete feat'), false)
+    assert.equal(isDenied(repo, 'git push origin :feat'), false)
     assert.equal(isDenied(repo, 'git push --tags'), false)
+    assert.equal(isDenied(repo, 'git push origin :old feat'), true)
   })
   it('passes a tag pushed by name', () => {
     const repo = createRepo()
@@ -119,6 +78,14 @@ describe('review-before-push', () => {
     git(repo, 'checkout', '-q', 'feat')
     assert.equal(isDenied(repo, 'git push --all'), false)
   })
+  it('passes a recorded push from another directory, its path quoted, and with a push option', () => {
+    const repo = createRepo()
+    writeRecord(repo)
+    const isDeniedFromTmp = command => runHook('review-before-push.mjs', { cwd: tmpdir(), tool_input: { command } }).includes('"deny"')
+    assert.equal(isDeniedFromTmp(`git -C ${repo} push`), false)
+    assert.equal(isDeniedFromTmp(`git -C "${repo}" push origin feat`), false)
+    assert.equal(isDeniedFromTmp(`git -C ${repo} push -o ci.skip origin feat`), false)
+  })
   it('passes a tip recorded under review/feat', () => {
     const repo = createRepo()
     writeRecord(repo, 'review/feat')
@@ -126,19 +93,29 @@ describe('review-before-push', () => {
   })
   it('denies a push from an unexpanded "$REPO"', () => assert.equal(isDenied(createRepo(), 'git -C "$REPO" push'), true))
   it('passes a chained command without a push', () => assert.equal(isDenied(createRepo(), 'git status && echo ok'), false))
+  it('passes a commit message that names git push', () => assert.equal(isDenied(createRepo(), 'git commit --allow-empty -m "docs: explain the git push hook"'), false))
   it('passes an already pushed branch', () => {
     const repo = createRepo()
     git(repo, 'push', '-q', '-u', 'origin', 'feat')
     assert.equal(isDenied(repo, 'git push'), false)
   })
-  it('denies a recorded push chained to another command, but not one piped to a filter', () => {
+  it('denies a recorded push chained or piped to another command', () => {
     const repo = createRepo()
     writeRecord(repo)
-    assert.equal(isDenied(repo, 'git push 2>&1 | tail -5'), false)
+    assert.equal(isDenied(repo, 'git push'), false)
+    assert.equal(isDenied(repo, 'git push 2>&1 | tail -5'), true)
+    assert.equal(isDenied(repo, 'git status\ngit push'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push'), true)
     assert.equal(isDenied(repo, 'git push && git commit --allow-empty -m x'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x | git push'), true)
     assert.equal(isDenied(repo, 'git commit --allow-empty -m x && git push # no-review: rename'), true)
+  })
+  it('denies a recorded push behind a git option, but not a git option naming push', () => {
+    const repo = createRepo()
+    writeRecord(repo)
+    assert.equal(isDenied(repo, 'git --no-pager push'), true)
+    assert.equal(isDenied(repo, 'git -c core.pager=cat push'), true)
+    assert.equal(isDenied(repo, 'git -c push.autoSetupRemote=true status'), false)
   })
   it('denies an unrecorded branch other than the checked-out one', () => {
     const repo = createRepo()

@@ -1,40 +1,43 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
-import { findGitPushes, isNoOpPush, parseCommands, pushRefspecs } from './shell-commands.mjs'
 
-const EXEMPTION = /^#\s*no-review:\s*\S/
+// A push the hook can check: alone, with an optional `-C <path>`, options, refspecs, and an exemption comment.
+const OWN_CALL_PUSH = /^git(?:[ \t]+-C[ \t]+(?<quote>["']?)(?<directory>[^\s"';&|<>`()#]+)\k<quote>)?[ \t]+push(?<argText>(?:[ \t]+[^\s;&|<>`$()#]+)*)[ \t]*(?<exemption>#[ \t]*no-review:[ \t]*\S.*)?$/
+// A push at a command's start.
+const ANY_PUSH = /(?:^|[;&|(`\n])\s*(?:\w+=\S*\s+)*git(?:\s+(?:-[Cc]\s+\S+|-{1,2}\w[\w-]*(?:=\S*)?))*\s+push(?=\s|$)/
+const NO_OP_FLAGS = new Set(['--delete', '-d', '--dry-run', '-n'])
+const OPTIONS_WITH_VALUE = new Set(['-o', '--push-option', '--repo', '--receive-pack', '--exec', '--recurse-submodules'])
 const ALL_BRANCH_FLAGS = new Set(['--all', '--branches', '--mirror'])
 
 const input = await readHookInput()
-const command = String(input.tool_input?.command ?? '')
+const command = String(input.tool_input?.command ?? '').trim()
 const cwd = input.cwd ?? process.cwd()
-const { commands, comments } = parseCommands(command)
-const pushes = findGitPushes(commands, cwd)
-if (pushes.length === 0)
+
+// The hook sees the refs before the call runs, so a commit or rebase chained ahead would go out unchecked.
+const push = command.match(OWN_CALL_PUSH)
+if (!push) {
+  if (ANY_PUSH.test(command))
+    deny('Run `git push` as its own Bash call, in this form only: `git [-C <path>] push [<options>] [<remote> <refspec>…] [# no-review: <exemption>]`.')
   process.exit(0)
+}
 
-// The hook sees the refs before the call runs, so a commit or rebase chained ahead of the push would go out unchecked.
-if (findGitPushes(commands.slice(0, 1), cwd).length === 0 || commands.slice(1).some(({ isPiped }) => !isPiped))
-  deny('Run `git push` as its own Bash call, with nothing chained before or after it but an output filter.')
-
-const lastComment = comments.at(-1) ?? ''
-if (EXEMPTION.test(lastComment) && command.trimEnd().endsWith(lastComment.trimEnd()))
+const { directory: directoryArg = '.', argText, exemption } = push.groups
+if (exemption)
   process.exit(0)
 
 // The hook can't expand a variable, so `git -C "$REPO"` points nowhere and would find no branch to check.
-const directoriesWithoutRepo = pushes.map(({ directory }) => directory).filter(directory => !git(directory, 'rev-parse', '--git-dir'))
-if (directoriesWithoutRepo.length > 0)
-  deny(`No repo found at ${directoriesWithoutRepo.join(', ')} – a \`git -C\` path must be literal.`)
+const directory = resolve(cwd, directoryArg.replace(/^~(?=\/|$)/, homedir()))
+if (!git(directory, 'rev-parse', '--git-dir'))
+  deny(`No repo found at ${directory} – a \`git -C\` path must be literal.`)
 
-const unreviewedBranches = pushes
-  .flatMap(({ directory, args }) => pushedBranches(directory, args).map(branch => ({ directory, branch })))
-  .filter(({ directory, branch }) => !isReviewed(directory, branch))
+const unreviewedBranches = pushedBranches(argText.trim().split(/\s+/).filter(Boolean)).filter(branch => !isReviewed(branch))
 if (unreviewedBranches.length > 0)
-  deny(`No /code-review record covers ${unreviewedBranches.map(({ branch }) => branch).join(', ')} at its tip. Run /code-review first, or, for an exemption CLAUDE.md lists, end the push command with \`# no-review: <exemption>\`.`)
+  deny(`No /code-review record covers ${unreviewedBranches.join(', ')} at its tip. Run /code-review first, or, for an exemption CLAUDE.md lists, end the push command with \`# no-review: <exemption>\`.`)
 
 function deny(reason) {
   process.stdout.write(JSON.stringify({
@@ -44,12 +47,12 @@ function deny(reason) {
 }
 
 // A source other than a local branch or a tag finds no record.
-function pushedBranches(directory, args) {
-  if (isNoOpPush(args))
+function pushedBranches(args) {
+  const [, ...refspecs] = args.filter((arg, index) => !arg.startsWith('-') && !OPTIONS_WITH_VALUE.has(args[index - 1]))
+  if (args.some(arg => NO_OP_FLAGS.has(arg)) || (refspecs.length > 0 && refspecs.every(refspec => refspec.startsWith(':'))))
     return []
   if (args.some(arg => ALL_BRANCH_FLAGS.has(arg)))
     return git(directory, 'for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads').split('\n').filter(Boolean)
-  const refspecs = pushRefspecs(args)
   if (refspecs.length === 0) {
     if (args.includes('--tags'))
       return []
@@ -64,7 +67,7 @@ function pushedBranches(directory, args) {
 }
 
 // A rebase or a fold keeps the recorded patch, so a whole diff matching it counts as reviewed.
-function isReviewed(directory, branch) {
+function isReviewed(branch) {
   const tip = git(directory, 'rev-parse', `refs/heads/${branch}`)
   if (!tip)
     return false

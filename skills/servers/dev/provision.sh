@@ -188,6 +188,7 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
         "hooks": [
           {
             "type": "command",
+            "if": "Bash(git *)",
             "command": "node ~/.claude/hooks/review-before-push.mjs"
           }
         ]
