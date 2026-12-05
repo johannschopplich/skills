@@ -8,7 +8,9 @@ import { readHookInput } from './hook-input.mjs'
 
 // A push the hook can check: alone, with an optional `-C <path>`, options, refspecs, and an exemption comment.
 const OWN_CALL_PUSH = /^git(?:[ \t]+-C[ \t]+(?<quote>["']?)(?<directory>[^\s"';&|<>`()#]+)\k<quote>)?[ \t]+push(?<argText>(?:[ \t]+[^\s;&|<>`$()#]+)*)[ \t]*(?<exemption>#[ \t]*no-review:[ \t]*\S.*)?$/
-// A push at a command's start.
+// A push at a command's start. Accepted gaps include a push behind another command (`sh -c`, `env`), through a git alias, or
+// behind a long option with a separate value (`--git-dir x`) goes unchecked, and a quoted `git push <args>` after a
+// separator or backtick is denied.
 const ANY_PUSH = /(?:^|[;&|(`\n])\s*(?:\w+=\S*\s+)*git(?:\s+(?:-[Cc]\s+\S+|-{1,2}\w[\w-]*(?:=\S*)?))*\s+push(?=\s|$)/
 const NO_OP_FLAGS = new Set(['--delete', '-d', '--dry-run', '-n'])
 const OPTIONS_WITH_VALUE = new Set(['-o', '--push-option', '--repo', '--receive-pack', '--exec', '--recurse-submodules'])

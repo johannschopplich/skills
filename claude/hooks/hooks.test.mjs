@@ -125,6 +125,14 @@ describe('review-before-push', () => {
     assert.equal(isDenied(repo, 'git -c core.pager=cat push'), true)
     assert.equal(isDenied(repo, 'git -c push.autoSetupRemote=true status'), false)
   })
+  it('passes an unrecorded push behind sh -c, env, or --git-dir unchecked', () => {
+    const repo = createRepo()
+    for (const command of ['sh -c "git push"', 'env git push', 'git --git-dir .git push'])
+      assert.equal(isDenied(repo, command), false, command)
+  })
+  it('denies a commit message quoting git push with arguments after a backtick', () => {
+    assert.equal(isDenied(createRepo(), 'git commit -m "see `git push origin`"'), true)
+  })
   it('denies an unrecorded branch other than the checked-out one', () => {
     const repo = createRepo()
     writeRecord(repo)
