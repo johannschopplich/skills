@@ -45,6 +45,14 @@ describe('status-block', () => {
   ))
 })
 
+describe('skill-mentions', () => {
+  it('invokes a plugin skill and skips a line that only opens with a colon word', () => {
+    const output = runHook('skill-mentions.mjs', { cwd: tmpdir(), prompt: 'Do it.\n/plugin:name args\n/note: later' })
+    assert.match(output, /call the Skill tool with "plugin:name" and those args/)
+    assert.doesNotMatch(output, /note/)
+  })
+})
+
 describe('review-before-push', () => {
   const isDenied = (repo, command) => runHook('review-before-push.mjs', { cwd: repo, tool_input: { command } }).includes('"deny"')
 
