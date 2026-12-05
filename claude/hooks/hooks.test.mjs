@@ -28,6 +28,8 @@ describe('status-block', () => {
     ['a working turn without the block', toolTurnTranscriptPath, 'All done.', true],
     ['a working turn naming a heading mid-sentence', toolTurnTranscriptPath, 'Left it **Done** in the tracker.', true],
     ['a working turn with the block', toolTurnTranscriptPath, 'Text\n\n**Done**\n- Fixed it.', false],
+    ['a working turn with the block under a Markdown heading', toolTurnTranscriptPath, 'Text\n\n## Done\n- Fixed it.', false],
+    ['a working turn with a heading that only opens on Done', toolTurnTranscriptPath, 'Text\n\n## Done when the tests pass', true],
     ['a working turn with a Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Keep `x`? Recommendation a.', false],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
   ]

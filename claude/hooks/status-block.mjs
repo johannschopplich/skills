@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { readHookInput } from './hook-input.mjs'
 
-const STATUS_HEADING = /^\*\*(?:Needs you|Done|Waiting on|Next)\*\*|^`?Nothing open\.?`?$/m
+const STATUS_HEADING = /^(?:\*\*(?:Needs you|Done|Waiting on|Next)\*\*|#{1,6}[ \t]+(?:Needs you|Done|Waiting on|Next)[ \t]*$|`?Nothing open\.?`?$)/m
 // A block can't change the message already sent, and the app folds every message but the last.
 const REWRITE = 'Write your final message again in full, the report included, so the last message stands on its own.'
 
