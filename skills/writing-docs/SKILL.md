@@ -1,6 +1,6 @@
 ---
 name: writing-docs
-description: Write, edit, or debloat documentation. Use when working on a doc page, a README, a changelog entry, or a migration guide.
+description: Write, edit, or debloat documentation. Use when working on a doc page, a README, a changelog entry, release notes, or a migration guide.
 ---
 
 # Writing Docs
@@ -81,9 +81,10 @@ A feature list is one kind, so its headings stay noun phrases even where one nam
 - **Link text that names its target uses the target's heading:** a link to "File Attachments" reads "File Attachments", not "Files as Context". A link on a clause of a sentence keeps the sentence's words.
 - **Contractions** are spelled out in a library's docs ("is not").
 
-## Changelogs and Migration Guides
+## Changelogs, Release Notes, and Migration Guides
 
 - Writing or trimming a changelog: [`references/changelog.md`](references/changelog.md).
+- Writing release notes for a GitHub release: [`references/release-notes.md`](references/release-notes.md).
 - Writing a migration guide or an upgrade section: [`references/migration.md`](references/migration.md).
 
 ## Debloat Pass
