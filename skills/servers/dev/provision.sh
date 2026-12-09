@@ -162,16 +162,6 @@ cat > /etc/claude-code/managed-settings.json <<'EOF'
     "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
   },
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node ~/.claude/hooks/skill-mentions.mjs"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
