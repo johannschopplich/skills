@@ -10,6 +10,8 @@ export const meta = {
 
 const AXIS_PREFIXES = { standards: 'ST', spec: 'SP', prose: 'PS', comments: 'CM', tests: 'TS', correctness: 'CR' }
 const ALL_AXES = Object.keys(AXIS_PREFIXES)
+const PROOFS = ['said', 'traced', 'reproduced']
+const PROOF_DEFINITIONS = 'said: plausible from reading; traced: followed through the code at file:line; reproduced: observed in a run'
 
 const FINDINGS = {
   type: 'object',
@@ -26,7 +28,7 @@ const FINDINGS = {
           location: { type: 'string', description: 'file:line' },
           finding: { type: 'string', description: 'One sentence' },
           evidence: { type: 'string', description: 'The quoted rule or spec line, the call site, or the reproduction command' },
-          proof: { type: 'string', enum: ['said', 'traced', 'reproduced'], description: 'The strongest proof reached – said: plausible from reading; traced: followed through the code at file:line; reproduced: observed in a run' },
+          proof: { type: 'string', enum: PROOFS, description: `The strongest proof reached – ${PROOF_DEFINITIONS}` },
           fix: { type: 'string', description: 'The concrete change, or the options when there is more than one' },
           form: { type: 'string', enum: ['single', 'choice'], description: 'single: exactly one correct fix exists; choice: several valid fixes or a judgment call' },
         },
@@ -69,6 +71,7 @@ const VERDICTS = {
           id: { type: 'string' },
           verdict: { type: 'string', enum: ['confirmed', 'plausible', 'refuted'] },
           reason: { type: 'string', description: 'One sentence, citing what was read or run' },
+          proof: { type: 'string', enum: PROOFS, description: `The strongest proof you reached, only for a confirmed finding – ${PROOF_DEFINITIONS}` },
           fix: { type: 'string', description: 'The fix that holds – only for a finding that holds while its fix does not, or for a refuted keep' },
         },
       },
@@ -140,7 +143,7 @@ The axis's rules are in ${skillDir}/axes/${axis}.md.${contextLine}
 
 ${guardLines}
 ${claims} Try to refute each one: read the cited code, the quoted rule or spec line, and the call sites; run a cheap read-only check where one settles it. Return one verdict per ID:
-- confirmed – you checked it and it holds.
+- confirmed – you checked it and it holds; set \`proof\` to how far you got.
 - plausible – it may hold, but you could not settle it.
 - refuted – the code, the rule, or a run shows it is wrong; say what shows it.${keepRule}
 A fix that proposes a comment or prose line is part of its claim: hold the proposed line to the axis's rules too, and when it fails them, set \`fix\` to the fix that holds – for a line that earns no place, deleting it.
@@ -162,6 +165,10 @@ async function reviewAxis(axis) {
   catch (error) {
     return { axis, review: null, error: String(error) }
   }
+}
+
+function strongerProof(axisProof, skepticProof) {
+  return PROOFS.indexOf(skepticProof) > PROOFS.indexOf(axisProof) ? skepticProof : axisProof
 }
 
 async function refuteAxis({ axis, review, error }) {
@@ -199,12 +206,16 @@ async function refuteAxis({ axis, review, error }) {
     axis,
     refuteFailed: !refutation,
     findings: [
-      ...findings.map(finding => ({
-        ...finding,
-        fix: verdictById.get(finding.id)?.fix ?? finding.fix,
-        verdict: verdictById.get(finding.id)?.verdict ?? 'plausible',
-        verdictReason: verdictById.get(finding.id)?.reason ?? 'no skeptic verdict',
-      })),
+      ...findings.map((finding) => {
+        const skepticVerdict = verdictById.get(finding.id)
+        return {
+          ...finding,
+          fix: skepticVerdict?.fix ?? finding.fix,
+          proof: skepticVerdict?.verdict === 'confirmed' ? strongerProof(finding.proof, skepticVerdict.proof) : finding.proof,
+          verdict: skepticVerdict?.verdict ?? 'plausible',
+          verdictReason: skepticVerdict?.reason ?? 'no skeptic verdict',
+        }
+      }),
       ...readBacks,
     ],
     note: review.note,
