@@ -7,6 +7,8 @@ paths:
 
 # Tests
 
+A test pins what no single line of the code states: an outcome derived from lines that interact. A test whose assertion one line already states is a read-back – of a value handed on, a constant, a binding or condition with one input and one output – and goes, even when it was written to prove the change. It stays only where a tidy-up would undo its line, as with an overridden framework default, or where its miss is silent and costly.
+
 A test added with a change holds the fewest assertions that tell the new behavior from the old, at least one of them failing on the old code. A variant that tells no new case apart goes, and so does a test per member the change touches the same way.
 
 ## Names

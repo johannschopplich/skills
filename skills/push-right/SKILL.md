@@ -32,7 +32,7 @@ The **artifact** is the state the invoking skill names. No state file. A **re-fi
 - Each Done line names its proof; short of it, the item is proposed.
   - `traced` (followed through the code at file:line) or `reproduced` (failing before, passing after) – a behavior change.
   - `checked` (repo checks green) – only a mechanical change: typo, formatting, import.
-  - `mutated` – a removed test: the path it covered broken and another test red; for a tautological, hollow, or vacuous one, itself still green.
+  - `mutated` – a removed test: the path it covered broken and another test red; for a tautological, hollow, or vacuous one, itself still green. A read-back removed under `~/.claude/rules/tests.md` is `traced` to the line that states its assertion.
 - A check that can't run here is named in the brief, unattributed to the change.
 
 ## Outward Copy
