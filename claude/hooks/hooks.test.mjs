@@ -16,6 +16,29 @@ describe('status-block', () => {
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
   ])
   const answerOnlyTranscriptPath = writeTranscript([{ type: 'user', message: { content: 'why?' } }])
+  const delegatedPrompt = '[T3 Code: the agent in T3 thread "c63ec0a8" sent this message, not the user.]\n\nAct as the research sub-agent.'
+  const delegatedTranscriptPath = writeTranscript([
+    { type: 'file-history-snapshot' },
+    { type: 'user', message: { content: delegatedPrompt } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
+  ])
+  const delegatedTextBlocksTranscriptPath = writeTranscript([
+    { type: 'user', message: { content: [{ type: 'text', text: delegatedPrompt }] } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
+  ])
+  const laterDelegatedPromptTranscriptPath = writeTranscript([
+    { type: 'user', message: { content: 'do it' } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
+    { type: 'user', message: { content: delegatedPrompt } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '2', name: 'Bash', input: {} }] } },
+  ])
+  const scheduledTranscriptPath = writeTranscript([
+    { type: 'user', message: { content: '[T3 Code: scheduled task "check" sent this prompt, not the user typing in this chat.]\n\nCheck it.' } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
+  ])
   const metaRowTranscriptPath = writeTranscript([
     { type: 'user', message: { content: 'do it' } },
     { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
@@ -32,6 +55,10 @@ describe('status-block', () => {
     ['a working turn with a heading that only opens on Done', toolTurnTranscriptPath, 'Text\n\n## Done when the tests pass', true],
     ['a working turn with a Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Keep `x`? Recommendation a.', false],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
+    ['a working turn in a session a T3 agent delegated', delegatedTranscriptPath, 'Report.', false],
+    ['a working turn in a session whose delegated prompt arrives as text blocks', delegatedTextBlocksTranscriptPath, 'Report.', false],
+    ['a working turn in a scheduled T3 task', scheduledTranscriptPath, 'Report.', true],
+    ['a working turn in a main session a T3 agent later wrote to', laterDelegatedPromptTranscriptPath, 'Report.', true],
   ]
   for (const [name, transcriptPath, message, isBlocked] of cases) {
     it(`${isBlocked ? 'blocks' : 'passes'} ${name}`, () => {
