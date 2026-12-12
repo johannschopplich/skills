@@ -10,35 +10,19 @@ const temporaryDirectories = []
 after(() => temporaryDirectories.forEach(directory => rmSync(directory, { recursive: true, force: true })))
 
 describe('status-block', () => {
-  const toolTurnTranscriptPath = writeTranscript([
-    { type: 'user', message: { content: 'do it' } },
+  const prompt = content => ({ type: 'user', message: { content } })
+  const writeWorkingTranscript = (...promptRows) => writeTranscript([
+    ...promptRows,
     { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
     { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
   ])
-  const answerOnlyTranscriptPath = writeTranscript([{ type: 'user', message: { content: 'why?' } }])
+  const toolTurnTranscriptPath = writeWorkingTranscript(prompt('do it'))
+  const answerOnlyTranscriptPath = writeTranscript([prompt('why?')])
   const delegatedPrompt = '[T3 Code: the agent in T3 thread "c63ec0a8" sent this message, not the user.]\n\nAct as the research sub-agent.'
-  const delegatedTranscriptPath = writeTranscript([
-    { type: 'file-history-snapshot' },
-    { type: 'user', message: { content: delegatedPrompt } },
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
-    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
-  ])
-  const delegatedTextBlocksTranscriptPath = writeTranscript([
-    { type: 'user', message: { content: [{ type: 'text', text: delegatedPrompt }] } },
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
-    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
-  ])
-  const laterDelegatedPromptTranscriptPath = writeTranscript([
-    { type: 'user', message: { content: 'do it' } },
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
-    { type: 'user', message: { content: delegatedPrompt } },
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '2', name: 'Bash', input: {} }] } },
-  ])
-  const scheduledTranscriptPath = writeTranscript([
-    { type: 'user', message: { content: '[T3 Code: scheduled task "check" sent this prompt, not the user typing in this chat.]\n\nCheck it.' } },
-    { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
-    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: '1', content: 'ok' }] } },
-  ])
+  const delegatedTranscriptPath = writeWorkingTranscript({ type: 'user', isMeta: true, message: { content: 'caveat' } }, prompt(delegatedPrompt))
+  const delegatedTextBlocksTranscriptPath = writeWorkingTranscript(prompt([{ type: 'text', text: delegatedPrompt }]))
+  const laterDelegatedPromptTranscriptPath = writeWorkingTranscript(prompt('do it'), prompt(delegatedPrompt))
+  const scheduledTranscriptPath = writeWorkingTranscript(prompt('[T3 Code: scheduled task "check" sent this prompt, not the user typing in this chat.]\n\nCheck it.'))
   const metaRowTranscriptPath = writeTranscript([
     { type: 'user', message: { content: 'do it' } },
     { type: 'assistant', message: { content: [{ type: 'tool_use', id: '1', name: 'Bash', input: {} }] } },
