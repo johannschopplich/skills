@@ -24,7 +24,7 @@ const cwd = input.cwd ?? process.cwd()
 const push = command.match(OWN_CALL_PUSH)
 if (!push) {
   if (ANY_PUSH.test(command))
-    deny('Run `git push` as its own Bash call, in this form only: `git [-C <path>] push [<options>] [<remote> <refspec>…] [# no-review: <exemption>]`.')
+    deny('Run `git push` as its own Bash call, in this form only: `git [-C <path>] push [<options>] [<remote> <refspec>…] [# no-review: <reason>]`.')
   process.exit(0)
 }
 
@@ -39,7 +39,7 @@ if (!git(directory, 'rev-parse', '--git-dir'))
 
 const unreviewedBranches = pushedBranches(argText.trim().split(/\s+/).filter(Boolean)).filter(branch => !isReviewed(branch))
 if (unreviewedBranches.length > 0)
-  deny(`No /code-review record covers ${unreviewedBranches.join(', ')} at its tip. Run /code-review first, or, for an exemption CLAUDE.md lists, end the push command with \`# no-review: <exemption>\`.`)
+  deny(`No /code-review record covers ${unreviewedBranches.join(', ')} at its tip. Run /code-review first, or, where CLAUDE.md asks for none, end the push command with \`# no-review: <reason>\`.`)
 
 function deny(reason) {
   process.stdout.write(JSON.stringify({
