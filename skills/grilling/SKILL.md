@@ -18,7 +18,7 @@ An `ask` whose recommendation is the only credible branch is an `assume`. An `as
 
 ## Settle
 
-Finding _facts_ is your job, never the user's. Dispatch sub-agents with a fresh context window for the `fact` nodes, one per topic; probes stay local and reversible, as scratch under `$TMPDIR`. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The user's premises are `fact` nodes too; one the environment contradicts becomes an `ask` node, its evidence in the question.
+Finding _facts_ is your job, never the user's. Dispatch sub-agents with a fresh context window for the `fact` nodes, one per topic; probes stay local and reversible, as scratch under `$TMPDIR`. The user's premises are `fact` nodes too; one the environment contradicts becomes an `ask` node, its evidence in the question.
 
 ## Rounds
 
@@ -47,7 +47,7 @@ Format a round like so:
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round; an unanswered question stays on the frontier. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one. A tree with no `ask` node left gets one closing round: the remaining assumed lines and the plan they add up to.
 
-The session is done when the frontier is empty: every branch of the design tree visited, every assumption shown as a line. Do not act on it until the user confirms.
+The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, every assumption shown as a line. Do not act on it until the user confirms.
 
 ## Docs
 
