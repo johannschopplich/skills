@@ -10,7 +10,7 @@ A `/name` skill runs only when you type it; the others also load on their own wh
 
 ## Workflows
 
-They load **push-right** – install it alongside. **implement** and **code-review** also judge code against my rules in [`claude/rules/`](claude/rules/); without them, the review names each missing rule set and carries on.
+They load **push-right** – install it alongside, with the **writing-for-developers** it loads. **implement** and **code-review** also judge code against my rules in [`claude/rules/`](claude/rules/); without them, the review names each missing rule set and carries on.
 
 - [**push-right**](skills/push-right/SKILL.md) – the shared doctrine: non-destructive work first, verify against a baseline, every irreversible step behind one checkpoint.
 - [**/implement**](skills/implement/SKILL.md) – a spec, ticket, or conversation, built test-first, a commit per theme, reviewed by **code-review**. Needs Matt Pocock's `tdd`.

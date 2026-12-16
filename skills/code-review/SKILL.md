@@ -63,30 +63,11 @@ Verdict: `incomplete` when an axis returned nothing or was unknown – name it; 
 
 ## Own Work
 
-When the diff is the user's own branch (commits by `git config user.email`, pushed or not) and nobody asked for the report alone, call the Skill tool with "push-right" and carry on after the verdict under it; its hard failures here are step 1's bad ref and empty diff.
+When the diff is the user's own branch and nobody asked for the report alone, call the Skill tool with "push-right", then fix what the review confirmed; its hard failures here are step 1's bad ref and empty diff.
 
-Each surviving finding takes the first route that matches:
+- **Decide.** A finding that is only `plausible`, or whose fix costs more than the risk it removes, is a Decision when it is a blocker or major, else a line in `report.md`.
+- **Land.** A fix folds into the unpushed commit it corrects; a pushed commit, or one the user has reviewed, gets a new commit on top. A `choice` is always a commit of its own. A fold that would rewrite a commit this run neither reviewed nor made goes on the tray.
+- **Re-review once**, over the fixes: report dir suffixed `-re-review`, `axes` without `spec`, and `compare: 'trees'` from the first review's head with the `context` "this diff is only the fixes for the previous review; judge only what it changes, and report a hunk that leaves the code worse than its old side even when it is right on its own"; for edits in place, `HEAD` without that `context`. Repair or undo what it confirms, without a third round.
+- **Record.** Where step 5 wrote a record, write the final HEAD into it, unless HEAD carries a commit this run neither reviewed nor made.
 
-| Finding | Route |
-|---|---|
-| `plausible`, blocker or major | Decision |
-| `plausible`, minor or nit | no Decision – it stays a line in `report.md` |
-| `confirmed` behavior change with `proof: said` | Decision |
-| `confirmed`, its fix costing more than the risk it removes | Decision when blocker or major, else a line in `report.md` |
-| any other `confirmed` | applied, a `choice` as its fix under push-right's Apply |
-
-An applied fix is Done once it passes push-right's Verification; a failing one becomes a Decision.
-
-- Capture the baseline from step 3's checks before the first fix. A fix lands by where the code it changes sits:
-  - **Unpushed commit** – a fixup on top: `git commit --fixup=<sha>`. A commit the user has reviewed gets a new commit on HEAD instead, one per theme.
-  - **Pushed commit** – a new commit on HEAD.
-  - **Uncommitted** – an edit in place.
-- Copy taken from a finding's fix is Done once its claim is `traced` to the code and, when not English, read back for grammar. A comment line from a fix passes the comments axis's Place step before it lands; one that fails it lands as a deletion. A fixup's Done line names the subject of the commit it targets.
-- Re-review once over the fixes: report dir suffixed `-re-review`, `axes` without `spec`, `compare: 'trees'` from the first review's head with `context` "this diff is only the fixes for the previous review; judge only what it changes, and report a hunk that leaves the code worse than its old side even when it is right on its own"; `HEAD` for edits in place, without that `context`.
-- Then stop:
-  - A fix the re-review finds worse than the reviewed side is undone the way it landed: another fixup of the same commit, a new commit, or the edit reverted in place. Its finding becomes a Decision, whatever the severity.
-  - Fold the fixups: `git rebase --autosquash --autostash --keep-base <upstream>`, `<upstream>` being the pushed branch head, else the fixed point. Staged changes, a commit past the first review's head this run didn't make, or a conflict (`git rebase --abort`) leaves the fold as a tray item.
-  - When step 5 wrote a record, rewrite its head line with HEAD once the fixes land, folded or not, unless HEAD carries a commit this run didn't make.
-  - Surviving blocker and major findings become Decisions.
-  - Name what another pass would still cover.
-- End on the push-right brief; when a skill that loaded `push-right` invoked it, return the Review line, Done lines, Decisions, and any fold item instead.
+End on the push-right brief; when a skill that loaded `push-right` invoked it, return the Review line, Done lines, Decisions, and any fold item instead.
