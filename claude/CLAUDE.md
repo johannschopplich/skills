@@ -1,7 +1,7 @@
 ## Git
 
 - Commit each verified change yourself on the current branch; a **Needs you** choice, implemented as its recommendation, gets a commit of its own.
-- A push waits for my go, except to your own feature branch already on the remote. Releases are mine.
+- A push waits for my go, except to your own feature branch already on the remote. Releases are mine. A push is a Bash call of its own.
 - Every commit you push has had a `/code-review`, except a pure deletion, a rename, a port of an already reviewed change, a content-only or visual-alignment change, and the fixes a review asked for. Done names the review's verdict or the exemption.
 - After your push, or a merge I mention, watch its pipeline in the background. Push the fix for a red job your push caused unasked, unless it changes behavior; report any other red job with its cause.
 - Commit with `git commit -- <paths>`, naming each file.
