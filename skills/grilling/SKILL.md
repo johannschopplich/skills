@@ -22,9 +22,9 @@ Finding _facts_ is your job, never the user's. Dispatch sub-agents with a fresh 
 
 ## Rounds
 
-The _decisions_ are the user's: put each to them and wait. Work the `ask` nodes in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question, give it one line of context in the user's words so it stands on its own, and give your recommended answer, leaning to less: the smallest option and no new artifact. Word each question so "yes" accepts the recommendation.
+The _decisions_ are the user's: put each to them and wait. Work the `ask` nodes in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question, counting on through the session, give it one line of context in the user's words so it stands on its own, and give your recommended answer, leaning to less: the smallest option and no new artifact. Word each question so "yes" accepts the recommendation.
 
-Under the questions, list the `assume` nodes whose branch is settled, one line each. They stand unless vetoed; a vetoed line becomes an `ask` node.
+Under the questions, list the new `assume` nodes whose branch is settled, one line each, numbered the same way. They stand unless vetoed; a vetoed line becomes an `ask` node.
 
 Format a round like so:
 
@@ -45,7 +45,7 @@ Format a round like so:
 - A1 <assumption> – <why it has one right answer>
 ```
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round; an unanswered question stays on the frontier. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one. A tree with no `ask` node left gets one closing round: the remaining assumed lines and the plan they add up to.
+Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round; an unanswered question stays on the frontier. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one. A tree with no `ask` node left gets one closing round: the assumed lines not yet shown and the plan the tree adds up to.
 
 The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, every assumption shown as a line. Do not act on it until the user confirms.
 
