@@ -1,7 +1,6 @@
 ---
 name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
-argument-hint: "[docs]"
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
@@ -48,7 +47,3 @@ Format a round like so:
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round; an unanswered question stays on the frontier. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one. A tree with no `ask` node left gets one closing round: the assumed lines not yet shown and the plan the tree adds up to.
 
 The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, every assumption shown as a line. Do not act on it until the user confirms.
-
-## Docs
-
-Under `docs`, call the Skill tool with "domain-modeling".

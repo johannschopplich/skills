@@ -1,2 +1,2 @@
 # <owner/repo> <skill>… – the third-party skills on the dev server; install.sh links this repo's own.
-mattpocock/skills codebase-design diagnosing-bugs domain-modeling handoff improve-codebase-architecture retro tdd teach writing-for-agents
+mattpocock/skills codebase-design diagnosing-bugs domain-modeling grill-with-docs handoff improve-codebase-architecture retro tdd teach writing-for-agents
