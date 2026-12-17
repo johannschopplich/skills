@@ -18,7 +18,6 @@ They load **push-right** – install it alongside, with the **writing-for-develo
 
 ## Standalone
 
-- [**grilling**](skills/grilling/SKILL.md) – a relentless interview in rounds: the design tree kept in a file as it grows, facts looked up, settled assumptions listed for veto. Replaces Matt Pocock's `grilling`; his `grill-me` and `grill-with-docs` call it.
 - [**writing-for-developers**](skills/writing-for-developers/SKILL.md) – issue replies, review comments, PR descriptions, and commit subjects in my voice.
 - [**writing-docs**](skills/writing-docs/SKILL.md) – doc pages, READMEs, changelogs, release notes, and migration guides: the contract the docs state, headings by job, a debloat pass that lists the numbers and identifiers a cut lost. Needs **writing-for-developers**.
 - [**writing-agents-md**](skills/writing-agents-md/SKILL.md) – `AGENTS.md` files: where each line belongs, from nowhere to the nearest `AGENTS.md`, the shape, and a pass that asks you which of two contradicting lines wins. Needs Matt Pocock's `writing-for-agents` and **doc-review**.
