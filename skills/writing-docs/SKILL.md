@@ -21,7 +21,7 @@ The keep list – a cut or a rewrite keeps, where the published text has them:
 
 - The smallest example that shows a feature's shape on its own page, even where a fuller one follows.
 - The workaround snippet behind a "not supported".
-- An error message the reader sees, and its likely cause: exact where another tool prints it, such as the runtime or a provider, or where an upgrade raises it; in plain words where the software itself does.
+- An error message the reader sees, and its likely cause: exact in a troubleshooting entry or an upgrade step, where the reader arrives with it; in plain words elsewhere.
 - Precedence and matching rules: which one wins when two match.
 - Defaults and the exact default output.
 - How often reader code runs: "at most once per 250 ms".
