@@ -7,7 +7,7 @@ An entry is for the user who upgrades: what they notice, and what they do about 
 - **A feature says what is there now.** "Files you attach show as tags below the prompt. The tags replace the counter on the attachment button and the **Clear** button." becomes "Files you attach show as tags below the prompt." The earlier state takes a clause at most ("not only the published page"), and a sentence where the user has to act on the difference.
 - **A dependency becomes the user's action.** "Talks to Kirby Copilot through its versioned plugin API" becomes "Update Kirby Copilot to v3.9.0 or later to keep translating with AI."
 - **Internal work appears through what the user notices.** "Externalized the ModelFusion library" becomes "A smaller initial Panel bundle loads the Panel faster." A migration between internal libraries with no visible effect is no entry.
-- **Detail lives in the docs.** An entry links to the page instead of carrying a code block, an option list, or a closing line on its benefits.
+- **Detail lives in the docs.** An entry links to the page instead of carrying a code block, an option beyond the one it introduces, a caveat the user doesn't act on, or a closing line on its benefits.
 - **Every line carries a fact.** "Although a minor release, this is a major release in terms of features!" and "Many more improvements and bug fixes under the hood" go.
-- **A fix to a bug the same or the previous release introduced** usually gets no entry: few users ran the broken version. One that shipped long enough to be hit keeps its line.
+- **A change few upgraders meet** usually gets no entry: a fix to a bug the same or the previous release introduced, or a change to an input the docs never offered, such as an undocumented option. A bug that shipped long enough to be hit, or one that exposed data, keeps its line.
 - **Trimming old entries:** superseded details and facts that are no longer true go; the rest stays as it shipped.
