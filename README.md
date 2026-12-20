@@ -18,8 +18,8 @@ They load **push-right** – install it alongside, with the **writing-for-develo
 
 ## Standalone
 
-- [**writing-for-developers**](skills/writing-for-developers/SKILL.md) – issue replies, review comments, PR descriptions, and commit subjects in my voice.
-- [**writing-docs**](skills/writing-docs/SKILL.md) – doc pages, READMEs, changelogs, release notes, and migration guides: the contract the docs state, headings by job, a debloat pass that lists the numbers and identifiers a cut lost. Needs **writing-for-developers**.
+- [**writing-for-developers**](skills/writing-for-developers/SKILL.md) – issue replies, review comments, chat and tracker notes, PR descriptions, and commit subjects in my voice.
+- [**writing-docs**](skills/writing-docs/SKILL.md) – doc pages, READMEs, changelogs, release notes, and migration guides: the contract the docs state, headings by job, a debloat pass that lists the numbers and identifiers a cut lost.
 - [**writing-agents-md**](skills/writing-agents-md/SKILL.md) – `AGENTS.md` files: where each line belongs, from nowhere to the nearest `AGENTS.md`, the shape, and a pass that asks you which of two contradicting lines wins. Needs Matt Pocock's `writing-for-agents` and **doc-review**.
 - [**doc-review**](skills/doc-review/SKILL.md) – a second opinion on a skill, an `AGENTS.md`, a rule, a glossary, or an ADR: the whole file in a fresh context, beside the docs it loads with. Needs Matt Pocock's `writing-for-agents` and `domain-modeling`, and **writing-agents-md**.
 - [**dependencies**](skills/dependencies/SKILL.md) – a Node dependency upgrade with taze, TypeScript held on 6, and release gates cleared by exact-version excludes instead of pins.
