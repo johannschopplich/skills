@@ -46,11 +46,7 @@
       "Bash(git show*)",
       "Bash(git rev-parse*)",
       "Bash(git commit --fixup*)",
-      "Bash(git commit --amend*)",
       "Bash(git rebase --autosquash*)",
-      "Bash(pnpm -s lint*)",
-      "Bash(pnpm -s test:types*)",
-      "Bash(pnpm -s vitest run*)",
       "Bash(vendor/bin/phpunit*)"
     ],
     "deny": [
