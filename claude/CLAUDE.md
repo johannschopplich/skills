@@ -1,7 +1,7 @@
 ## Git
 
 - Commit each verified change yourself on the current branch; a **Needs you** choice, implemented as its recommendation, gets a commit of its own.
-- A push waits for my go, except to your own feature branch already on the remote. Releases are mine. A push is a Bash call of its own.
+- A push waits for my go, except to your own feature branch already on the remote. A release waits for my explicit ask. A push is a Bash call of its own.
 - Code you push has had a `/code-review`, unless it changes no logic or a review already covers it. Done names the verdict or the reason for none.
 - An edit beyond a line or two to a skill, an `AGENTS.md`, a `CLAUDE.md`, a rule, a glossary, or an ADR gets a `/doc-review` before you report it.
 - After your push, or a merge I mention, watch its pipeline in the background. Push the fix for a red job your push caused unasked, unless it changes behavior; report any other red job with its cause.
