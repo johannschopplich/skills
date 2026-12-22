@@ -50,11 +50,13 @@ fi
 # This step runs last, since a failed `sudo` ends the run.
 if [[ $(uname) == Darwin ]]; then
   managed_directory='/Library/Application Support/ClaudeCode'
-  if ! cmp -s "$repo/managed-settings.json" "$managed_directory/managed-settings.json"; then
-    # Claude Code refuses to start on a managed file whose content isn't one JSON object.
-    jq -es 'length == 1 and (.[0] | type == "object")' "$repo/managed-settings.json" >/dev/null \
-      || { echo "managed-settings.json is not a single JSON object" >&2; exit 1; }
-    sudo install -d "$managed_directory"
-    sudo install -m 644 "$repo/managed-settings.json" "$managed_directory/managed-settings.json"
-  fi
+else
+  managed_directory=/etc/claude-code
+fi
+if ! cmp -s "$repo/managed-settings.json" "$managed_directory/managed-settings.json"; then
+  # Claude Code refuses to start on a managed file whose content isn't one JSON object.
+  jq -es 'length == 1 and (.[0] | type == "object")' "$repo/managed-settings.json" >/dev/null \
+    || { echo "managed-settings.json is not a single JSON object" >&2; exit 1; }
+  sudo install -d "$managed_directory"
+  sudo install -m 644 "$repo/managed-settings.json" "$managed_directory/managed-settings.json"
 fi

@@ -63,7 +63,7 @@ After the first run, the user completes each login in their own terminal, inside
 
 - **Lost phone** – remove it in the Tailscale admin console, then on dev `t3 auth session list` and `t3 auth session revoke <id>`.
 - **Skills and Claude config** – `SKILLS_REPO` is cloned to `~/skills`, and its `install.sh` links `claude/` and every skill; `skills.txt` lists the third-party skills dev installs. After a push to `SKILLS_REPO` or to a repo `skills.txt` lists, update dev as `~/skills/AGENTS.md` says.
-- **Claude Code settings** – `provision.sh` copies `~/skills/managed-settings.json` to `/etc/claude-code`; managed settings outrank `~/.claude/settings.json`.
+- **Claude Code settings** – `install.sh` copies `~/skills/managed-settings.json` to `/etc/claude-code`; managed settings outrank `~/.claude/settings.json`.
 - **T3 Code** – permission mode stays off Auto (t3code #15353, #15503). A provision run that moves Node or T3 restarts it, ending its sessions.
 - **PHP** – the CLI runs the newest of `PHP_VERSIONS`; `sudo update-alternatives --set php /usr/bin/php<version>` switches it.
 - **Docker** – published ports bind to localhost; reach them through `tailscale serve` or an SSH tunnel.

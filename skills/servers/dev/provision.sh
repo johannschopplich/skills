@@ -142,8 +142,6 @@ if [[ -d $home/skills ]]; then
 else
   runuser -l "$DEV_USER" -c "git clone -q $SKILLS_REPO ~/skills"
 fi
-# Managed settings outrank the user's own, which Claude Code itself writes to.
-install -D -m 644 "$home/skills/managed-settings.json" /etc/claude-code/managed-settings.json
 # Installs the skills skills.txt lists and removes the CLI's installs it no longer does.
 runuser -l "$DEV_USER" -c "$(cat <<'EOF'
 set -euo pipefail
