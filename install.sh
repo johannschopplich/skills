@@ -45,3 +45,16 @@ if [[ $(uname) == Darwin ]]; then
     echo "skipped apple-mail: claude not on PATH" >&2
   fi
 fi
+
+# Claude Code writes to ~/.claude/settings.json itself, so the settings every machine shares go into the managed file.
+# This step runs last, since a failed `sudo` ends the run.
+if [[ $(uname) == Darwin ]]; then
+  managed_directory='/Library/Application Support/ClaudeCode'
+  if ! cmp -s "$repo/managed-settings.json" "$managed_directory/managed-settings.json"; then
+    # Claude Code refuses to start on a managed file whose content isn't one JSON object.
+    jq -es 'length == 1 and (.[0] | type == "object")' "$repo/managed-settings.json" >/dev/null \
+      || { echo "managed-settings.json is not a single JSON object" >&2; exit 1; }
+    sudo install -d "$managed_directory"
+    sudo install -m 644 "$repo/managed-settings.json" "$managed_directory/managed-settings.json"
+  fi
+fi

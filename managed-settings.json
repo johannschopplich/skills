@@ -1,0 +1,74 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "disableClaudeAiConnectors": true,
+  "syncClaudeAiSkills": false,
+  "disableArtifact": true,
+  "disableRemoteControl": true,
+  "cleanupPeriodDays": 180,
+  "enabledPlugins": {
+    "cowork-plugin-management@synced": false
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/.claude/hooks/status-block.mjs"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git *)",
+            "command": "node ~/.claude/hooks/review-before-push.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git show*)",
+      "Bash(git rev-parse*)",
+      "Bash(git commit --fixup*)",
+      "Bash(git commit --amend*)",
+      "Bash(git rebase --autosquash*)",
+      "Bash(pnpm -s lint*)",
+      "Bash(pnpm -s test:types*)",
+      "Bash(pnpm -s vitest run*)",
+      "Bash(vendor/bin/phpunit*)"
+    ],
+    "deny": [
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "AskUserQuestion",
+      "DesignSync"
+    ],
+    "defaultMode": "auto"
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "**Authenticated CLIs**: `gws` and `glab` are the user's own Google Workspace and GitLab. Their `list`, `get`, and `view` calls are reads, as is `glab api` without `-X`, `--method`, `-f`, `-F`, or `--input`. Secret reads like `glab variable get` are excluded."
+    ],
+    "allow": [
+      "$defaults",
+      "Brief Gemini Trash: During `/brief`, trashing the mails from `gemini-notes@google.com` it has read with `gws gmail users messages trash` is not External System Writes."
+    ]
+  }
+}

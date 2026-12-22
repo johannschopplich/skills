@@ -34,7 +34,7 @@ Tied to my machine and folders – a reference, not an install.
 
 ## Setup
 
-[`claude/`](claude/) holds my global `CLAUDE.md`, rules, and hooks, which hold a working turn to its status block and a push to a code review. `install.sh` links them into `~/.claude` and every skill into `~/.agents/skills`. Register the hooks in `~/.claude/settings.json` yourself; my dev server gets them from its managed settings. On macOS `install.sh` also registers the [Apple Mail MCP](https://github.com/patrickfreyer/apple-mail-mcp) with sending blocked. [`skills.txt`](skills.txt) lists the third-party skills my dev server adds.
+[`claude/`](claude/) holds my global `CLAUDE.md`, rules, and hooks, which hold a working turn to its status block and a push to a code review. `install.sh` links them into `~/.claude` and every skill into `~/.agents/skills`. [`managed-settings.json`](managed-settings.json) registers the hooks and holds the permission and auto mode rules. On macOS `install.sh` copies it into Claude Code's system directory, which takes `sudo`; there it outranks your own `~/.claude/settings.json`. My dev server gets it from its provision run. On macOS `install.sh` also registers the [Apple Mail MCP](https://github.com/patrickfreyer/apple-mail-mcp) with sending blocked. [`skills.txt`](skills.txt) lists the third-party skills my dev server adds.
 
 ```sh
 git clone https://github.com/johannschopplich/skills.git ~/skills && ~/skills/install.sh
