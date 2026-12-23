@@ -36,7 +36,7 @@ They follow the plugins' [lines](#plugins). A change across them releases in ord
 
 ## Plugins
 
-- **Roadmap** – `~/Projects/kirby-tools-roadmap.md` holds the open work across plugins, licensing, paywall and site. Read it before work on a plugin; record new items there.
+- **Roadmap** – `~/Projects/life/areas/kirby-tools-roadmap.md` holds the open work across plugins, licensing, paywall and site. Read it before work on a plugin; record a new item there, committed by that repo's `AGENTS.md`.
 - **Lines** – a plugin's `main` is the Kirby 6 line, where every new feature lands. The Kirby 4 and 5 line sits on its version branch (`v3`, `v2`, …) and takes fixes only until 2027-05-24; it still serves Kirby 4, but Kirby 4 gets no checks of its own. A security or critical bug in both lines is fixed on each, any other bug once a user of that line reports it. The PHP-only plugins (Helpers, Locked Pages, kirbylog, Algolia DocSearch, Headless) serve Kirby 5 and 6 from `main`. Lingohub's `main` stays on Kirby 5 until a client pays for the port.
 - **Build output** – only the release commits a plugin's `index.js`, `index.css`, and `assets/`, and it builds them itself.
 - **Playground** – before a [smoke test](panel-smoke.md), `pnpm build` in place – and `pnpm build:assets` where the repo has it – without asking, and name the commit it was built from. A leftover `index.dev.*` wins over `index.js`. A playground-only feature (`__PLAYGROUND__`, a build-time constant) takes `pnpm build:playground`.
