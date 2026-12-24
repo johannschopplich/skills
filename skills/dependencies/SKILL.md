@@ -5,7 +5,7 @@ description: Upgrade a repo's Node dependencies with taze. Use when asked to upg
 
 # Dependencies
 
-1. `npx taze major -w -r -x typescript` – TypeScript stays on 6 while typescript-eslint or vue-tsc doesn't support 7.
+1. `npx taze major -w -r -x typescript --ignore-paths '{vendor,site/plugins}/**'` – TypeScript stays on 6 while typescript-eslint or vue-tsc doesn't support 7. A plugin the repo tracks in `site/plugins/` gets its own `npx taze major -w -x typescript` from its folder.
 2. Delete every `node_modules` and `pnpm-lock.yaml` in the repo, then `pnpm install` and `pnpm dedupe`.
 3. Run lint, typecheck, and tests; done when they pass, or when a break a major bump caused is fixed or raised to the user.
 
