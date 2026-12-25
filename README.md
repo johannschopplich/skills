@@ -14,7 +14,7 @@ They load **push-right** – install it alongside, with the **writing-for-develo
 
 - [**push-right**](skills/push-right/SKILL.md) – the shared doctrine: non-destructive work first, verify against a baseline, every irreversible step behind one checkpoint.
 - [**code-review**](skills/code-review/SKILL.md) – six axes in fresh contexts, every finding refuted, a verdict: ship, fix, or incomplete. On your own branch it applies the fixes and re-reviews once. Replaces Matt Pocock's `code-review`, carries his 12 smells verbatim, needs his `tdd`, `writing-for-agents`, and `domain-modeling`, and **writing-docs** for doc pages and **writing-agents-md** for `AGENTS.md` files.
-- [**mr-shepherd**](skills/mr-shepherd/SKILL.md) – a teammate's MR or PR, ticket, or stack to ready-to-ship: review, thread triage, fixes or inline drafts.
+- [**mr-shepherd**](skills/mr-shepherd/SKILL.md) – a teammate's MR or PR, ticket, or stack to ready-to-ship: review, thread triage, fixes or inline drafts. Needs **code-review**.
 
 ## Standalone
 
