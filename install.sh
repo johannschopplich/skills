@@ -30,6 +30,9 @@ for source in "$repo"/skills/*/; do
   link_skill ~/.claude/skills/"$name" "../../.agents/skills/$name"
 done
 
+# The modern-web-guidance CLI's `DISABLE_TELEMETRY` variable would turn off Claude Code's feature flags too.
+[[ -e ~/.mwgrc ]] || echo '{ "telemetry": false }' > ~/.mwgrc
+
 # Drops the links to skills this repo no longer has, agents first so the Claude links they leave dangling go too.
 for target in ~/.agents/skills/* ~/.claude/skills/*; do
   if [[ -L $target && ! -e $target ]] && [[ $(readlink "$target") == "$repo"/skills/* || $(readlink "$target") == ../../.agents/skills/* ]]; then
