@@ -8,14 +8,14 @@ SITE_DOMAIN=${1:-}
 jobs_file=${2:-}
 
 [[ $SITE_DOMAIN =~ ^[a-z0-9.-]+$ ]] || { echo "usage: schedule <domain> [crontab file]" >&2; exit 1; }
-[[ $(id -un) == johann ]] || { echo "run as johann" >&2; exit 1; }
+[[ $(id -u) != 0 ]] || { echo "run as the site's user" >&2; exit 1; }
 
 begin="# begin $SITE_DOMAIN"
 end="# end $SITE_DOMAIN"
 run="/usr/local/lib/servers/site-run $SITE_DOMAIN"
 
-# Deploys of different sites run in parallel, and each rewrites the one crontab.
-exec 9> /tmp/servers-schedule.lock
+# Deploys of one user's sites run in parallel, and each rewrites the one crontab.
+exec 9> ~/.locks/schedule
 flock 9
 
 jobs=""

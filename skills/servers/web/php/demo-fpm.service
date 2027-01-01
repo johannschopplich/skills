@@ -1,0 +1,29 @@
+[Unit]
+Description=PHP {{PHP}} FastCGI Process Manager for the {{USER}} sites
+After=network.target php{{PHP}}-fpm.service
+# An unattended PHP upgrade restarts this service too.
+PartOf=php{{PHP}}-fpm.service
+
+[Service]
+Type=notify
+User={{USER}}
+Group={{USER}}
+# nginx reaches the socket through the user's group.
+RuntimeDirectory=php{{PHP}}-fpm-{{USER}}
+RuntimeDirectoryMode=0750
+ExecStart=/usr/sbin/php-fpm{{PHP}} --nodaemonize --fpm-config /etc/php/{{PHP}}/fpm/{{USER}}.conf
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=php{{PHP}}-fpm.service

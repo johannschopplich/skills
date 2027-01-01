@@ -2,22 +2,24 @@
 # Manages the sites on the web box.
 set -euo pipefail
 
-SITE_USER=johann
-home=/home/$SITE_USER
+DEFAULT_USER=johann
 templates=/usr/local/share/servers
 
 usage() {
   cat >&2 <<'EOF'
 usage:
-  site key <domain>                          print the site's GitHub deploy key, created on first call
-  site add <domain> <owner/repo> [web-root]  clone the repo and serve HTTP (web-root: public, or kept on a rerun)
+  site key <domain> [user]                   print the site's GitHub deploy key, created on first call
+  site add <domain> <owner/repo> [web-root] [user]
+                                             clone the repo and serve it (public and johann, or kept on a rerun);
+                                             another user moves the site, its old checkout stays
+  site user <domain>                         print the user the site runs as
   site action-key <domain>                   rotate the key GitHub Actions deploys with, print its private half
   site cert <domain>                         issue the certificate once DNS points here, then serve HTTPS
   site php <domain> <version>                switch the site's PHP, for PHP-FPM and for deploys
   site test <domain> [path]                  render a page through PHP-FPM, without DNS or nginx
   site render <domain>                       rewrite the vhost from the templates, without reloading nginx
   site remove <domain>                       drop the vhost, certificate, keys, and jobs; the checkout stays
-  site list                                  list sites with their PHP, HTTPS, and HEAD
+  site list                                  list sites with their user, PHP, HTTPS, and HEAD
 EOF
   exit 1
 }
@@ -26,10 +28,20 @@ EOF
 command=${1:-}
 domain=${2:-}
 [[ $command == list || $domain =~ ^[a-z0-9.-]+\.[a-z]+$ ]] || usage
-site_dir=$home/$domain
 vhost=/etc/nginx/conf.d/$domain.conf
-# Holds `root=` and `php=`; `deploy` reads both too, `site-run` the PHP.
+# Other scripts parse its `key=value` lines with `sed`.
 state=/etc/servers/sites/$domain
+
+require_user() {
+  # `provision_user` creates this directory for every site user.
+  [[ $1 =~ ^[a-z]+$ && -d /home/$1/.ssh/deploy ]] || { echo "no site user $1" >&2; exit 1; }
+}
+
+set_user() {
+  require_user "$1"
+  user=$1
+  site_dir=/home/$user/$domain
+}
 
 # An apex domain also answers on www.
 is_apex() { [[ $(tr -cd . <<< "$domain" | wc -c) == 1 ]]; }
@@ -37,10 +49,12 @@ server_names=$domain
 if is_apex; then server_names+=" www.$domain"; fi
 
 # Everything under the site user's home is written as that user: root following a planted symlink would hand over root's files.
-as_site_user() { runuser -l "$SITE_USER" -c "$1"; }
+as_site_user() { runuser -l "$user" -c "$1"; }
+
+fpm_socket() { if [[ $user == "$DEFAULT_USER" ]]; then echo "/run/php/php$php-fpm.sock"; else echo "/run/php$php-fpm-$user/fpm.sock"; fi; }
 
 render() {
-  sed -e "s|{{DOMAIN}}|$domain|g" -e "s|{{ROOT}}|$root|g" -e "s|{{PHP}}|$php|g" \
+  sed -e "s|{{DOMAIN}}|$domain|g" -e "s|{{ROOT}}|$root|g" -e "s|{{SOCKET}}|$(fpm_socket)|g" \
     -e "s|{{SERVER_NAMES}}|$server_names|g" "$templates/$1"
 }
 
@@ -58,9 +72,10 @@ read_state() {
   [[ -f $state ]] || { echo "no site $domain – run site add first" >&2; exit 1; }
   # shellcheck source=/dev/null
   . "$state"
+  set_user "$user"
 }
 
-write_state() { printf 'root=%s\nphp=%s\n' "$root" "$php" > "$state"; }
+write_state() { printf 'user=%s\nroot=%s\nphp=%s\n' "$user" "$root" "$php" > "$state"; }
 
 newest_php() { find /usr/sbin -name 'php-fpm*' -printf '%f\n' | sed 's/php-fpm//' | sort -V | tail -1; }
 
@@ -70,10 +85,18 @@ replace_action_key() {
     as_site_user "cd ~/.ssh && umask 077 && { awk '\$NF != \"deploy:$domain\"' authorized_keys 2> /dev/null || true; cat; } > authorized_keys.new && mv authorized_keys.new authorized_keys"
 }
 
+# Takes the site's jobs and keys from its user.
+release_user() {
+  as_site_user "bash /usr/local/lib/servers/schedule '$domain'"
+  as_site_user "rm -f ~/.ssh/config.d/$domain ~/.ssh/deploy/$domain ~/.ssh/deploy/$domain.pub"
+  replace_action_key ""
+}
+
 reload_nginx() { nginx -t && systemctl reload nginx; }
 
 case $command in
   key)
+    if [[ -z ${3:-} && -f $state ]]; then read_state; else set_user "${3:-$DEFAULT_USER}"; fi
     key=.ssh/deploy/$domain
     as_site_user "[[ -f ~/$key ]] || ssh-keygen -q -t ed25519 -N '' -C 'web:$domain' -f ~/$key; cat ~/$key.pub"
     ;;
@@ -83,8 +106,15 @@ case $command in
     [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || usage
     if [[ -f $state ]]; then
       read_state
-      if [[ -n ${4:-} ]]; then root=$site_dir/$4; fi
+      web_root=${4:-${root#"$site_dir"/}}
+      if [[ -n ${5:-} && $5 != "$user" ]]; then
+        require_user "$5"
+        release_user
+        set_user "$5"
+      fi
+      root=$site_dir/$web_root
     else
+      set_user "${5:-$DEFAULT_USER}"
       php=$(newest_php)
       root=$site_dir/${4:-public}
     fi
@@ -101,7 +131,13 @@ EOF
     reload_nginx
     ;;
 
+  user)
+    read_state
+    echo "$user"
+    ;;
+
   action-key)
+    read_state
     scratch=$(mktemp -d)
     trap 'rm -rf "$scratch"' EXIT
     ssh-keygen -q -t ed25519 -N '' -C "deploy:$domain" -f "$scratch/key"
@@ -134,7 +170,7 @@ EOF
     # `head` closing the pipe early is no failure.
     SCRIPT_FILENAME=$root/index.php DOCUMENT_ROOT=$root SCRIPT_NAME=/index.php REQUEST_URI=${3:-/} \
       REQUEST_METHOD=GET HTTP_HOST=$domain SERVER_NAME=$domain SERVER_PORT=443 HTTPS=on \
-      cgi-fcgi -bind -connect "/run/php/php$php-fpm.sock" | head -20 || true
+      cgi-fcgi -bind -connect "$(fpm_socket)" | head -20 || true
     ;;
 
   render)
@@ -145,11 +181,9 @@ EOF
   remove)
     read_state
     # First, so no job runs against a site whose state is gone.
-    as_site_user "bash /usr/local/lib/servers/schedule '$domain'"
+    release_user
     certbot delete --cert-name "$domain" --non-interactive 2> /dev/null || true
     rm -f "$vhost" "$state"
-    as_site_user "rm -f ~/.ssh/config.d/$domain ~/.ssh/deploy/$domain ~/.ssh/deploy/$domain.pub"
-    replace_action_key ""
     reload_nginx
     rm -f /var/log/nginx/"$domain".error.log*
     echo "kept $site_dir – its storage/ has no other copy" >&2
@@ -159,11 +193,11 @@ EOF
     for state in /etc/servers/sites/*; do
       [[ -f $state ]] || continue
       domain=$(basename "$state")
-      php=$(sed -n 's/^php=//p' "$state")
+      read_state
       https=http
       if [[ -f /etc/letsencrypt/live/$domain/fullchain.pem ]]; then https=https; fi
-      head_commit=$(as_site_user "git -C '$home/$domain' log -1 --format='%h %cs %s'" 2> /dev/null || echo 'no checkout')
-      printf '%s\t%s\t%s\t%s\n' "$domain" "$php" "$https" "$head_commit"
+      head_commit=$(as_site_user "git -C '$site_dir' log -1 --format='%h %cs %s'" 2> /dev/null || echo 'no checkout')
+      printf '%s\t%s\t%s\t%s\t%s\n' "$domain" "$user" "$php" "$https" "$head_commit"
     done
     ;;
 

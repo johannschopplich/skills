@@ -4,22 +4,23 @@
 # GitHub Actions reach it as the forced command of a `site action-key` key.
 set -euo pipefail
 
-SITE_USER=johann
 SITE_DOMAIN=${1:-}
 
 [[ $SITE_DOMAIN =~ ^[a-z0-9.-]+$ ]] || { echo "unknown site: $SITE_DOMAIN" >&2; exit 1; }
-if [[ $(id -un) != "$SITE_USER" ]]; then
-  exec runuser -l "$SITE_USER" -c "/usr/local/bin/deploy '$SITE_DOMAIN'"
+state=/etc/servers/sites/$SITE_DOMAIN
+[[ -f $state ]] || { echo "unknown site: $SITE_DOMAIN" >&2; exit 1; }
+user=$(sed -n 's/^user=//p' "$state")
+if [[ $(id -un) != "$user" ]]; then
+  exec runuser -l "$user" -c "/usr/local/bin/deploy '$SITE_DOMAIN'"
 fi
 
 site_dir=$HOME/$SITE_DOMAIN
 [[ -d $site_dir/.git ]] || { echo "unknown site: $SITE_DOMAIN" >&2; exit 1; }
 
-exec 9> "/tmp/deploy-$SITE_DOMAIN.lock"
+exec 9> ~/.locks/"deploy-$SITE_DOMAIN"
 flock 9
 
 # The site's PHP comes first on PATH, for composer and anything else the build runs.
-state=/etc/servers/sites/$SITE_DOMAIN
 php=$(sed -n 's/^php=//p' "$state")
 SITE_ROOT=$(sed -n 's/^root=//p' "$state")
 export PATH="/usr/local/lib/servers/php$php:$PATH"

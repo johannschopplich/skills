@@ -6,7 +6,7 @@ set -euo pipefail
 export CI=true
 
 if [[ ! -f .env && -f .env.production.example ]]; then
-  # nginx shares johann's group.
+  # nginx is in the site user's group.
   install -m 600 .env.production.example .env
 fi
 

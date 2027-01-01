@@ -3,7 +3,8 @@
 set -euo pipefail
 
 PHP_VERSIONS="8.5"
-SITE_USER=johann
+DEFAULT_USER=johann
+DEMO_USER=demo
 NODE_VERSION=24
 SWAP_SIZE=2G
 here=$(cd "$(dirname "$0")" && pwd)
@@ -97,35 +98,39 @@ ufw --force enable
 systemctl enable --now fail2ban
 # #endregion
 
-# #region Site user
-if ! id "$SITE_USER" &>/dev/null; then
-  useradd --create-home --shell /bin/bash "$SITE_USER"
-fi
-home=/home/$SITE_USER
-chmod 750 "$home"
-usermod -aG "$SITE_USER" nginx
+# #region Site users
+# Writes into the user's home run as that user, so a planted symlink can't redirect a root write.
+provision_user() {
+  local user=$1 home=/home/$1
+  id "$user" &>/dev/null || useradd --create-home --shell /bin/bash "$user"
+  # No site user is in another's group: the home's mode is what keeps the demos out of the other sites.
+  chmod 750 "$home"
+  usermod -aG "$user" nginx
 
-# Writes into the site user's home run as that user, so a planted symlink can't redirect a root write.
-# Admin keys reach the site user too; the `deploy:` keys of `site action-key` survive a rerun.
-runuser -l "$SITE_USER" -c 'umask 077 && mkdir -p ~/.ssh/deploy ~/.ssh/config.d && cd ~/.ssh && echo "Include config.d/*" > config && { grep " deploy:[^ ]*$" authorized_keys 2> /dev/null || true; cat; } > authorized_keys.new && mv authorized_keys.new authorized_keys' \
-  < /root/.ssh/authorized_keys
-curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' |
-  runuser -l "$SITE_USER" -c 'umask 077 && cat > ~/.ssh/known_hosts'
+  # Admin keys reach the site user too; the `deploy:` keys of `site action-key` survive a rerun.
+  runuser -l "$user" -c 'umask 077 && mkdir -p ~/.locks ~/.ssh/deploy ~/.ssh/config.d && cd ~/.ssh && echo "Include config.d/*" > config && { grep " deploy:[^ ]*$" authorized_keys 2> /dev/null || true; cat; } > authorized_keys.new && mv authorized_keys.new authorized_keys' \
+    < /root/.ssh/authorized_keys
+  curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' |
+    runuser -l "$user" -c 'umask 077 && cat > ~/.ssh/known_hosts'
 
-if [[ ! -d $home/.nvm ]]; then
-  runuser -l "$SITE_USER" -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash'
-fi
-# Node 25+ no longer bundles corepack.
-runuser -l "$SITE_USER" -c ". ~/.nvm/nvm.sh && nvm install $NODE_VERSION && nvm alias default $NODE_VERSION && npm install -g corepack@latest && corepack enable"
-# Uninstalls every Node version but the default, which nvm never does on its own.
-runuser -l "$SITE_USER" -c '. ~/.nvm/nvm.sh && for dir in ~/.nvm/versions/node/*; do [[ ${dir##*/} == $(nvm version default) ]] || nvm uninstall "${dir##*/}" > /dev/null; done'
+  if [[ ! -d $home/.nvm ]]; then
+    runuser -l "$user" -c 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash'
+  fi
+  # Node 25+ no longer bundles corepack.
+  runuser -l "$user" -c ". ~/.nvm/nvm.sh && nvm install $NODE_VERSION && nvm alias default $NODE_VERSION && npm install -g corepack@latest && corepack enable"
+  # Uninstalls every Node version but the default, which nvm never does on its own.
+  runuser -l "$user" -c '. ~/.nvm/nvm.sh && for dir in ~/.nvm/versions/node/*; do [[ ${dir##*/} == $(nvm version default) ]] || nvm uninstall "${dir##*/}" > /dev/null; done'
+}
+
+provision_user "$DEFAULT_USER"
+provision_user "$DEMO_USER"
 # #endregion
 
 # #region PHP
 for version in $PHP_VERSIONS; do
   sed -i \
-    -e "s/^user = .*/user = $SITE_USER/" \
-    -e "s/^group = .*/group = $SITE_USER/" \
+    -e "s/^user = .*/user = $DEFAULT_USER/" \
+    -e "s/^group = .*/group = $DEFAULT_USER/" \
     -e "s/^listen.owner = .*/listen.owner = nginx/" \
     -e "s/^listen.group = .*/listen.group = nginx/" \
     -e "s/^pm = .*/pm = ondemand/" \
@@ -135,7 +140,12 @@ for version in $PHP_VERSIONS; do
   printf '%s\n' 'memory_limit = 1024M' 'upload_max_filesize = 64M' 'post_max_size = 64M' \
     'opcache.memory_consumption = 256' 'opcache.max_accelerated_files = 32531' \
     > "/etc/php/$version/fpm/conf.d/99-servers.ini"
-  systemctl restart "php$version-fpm"
+  sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.conf" > "/etc/php/$version/fpm/$DEMO_USER.conf"
+  sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.service" \
+    > "/etc/systemd/system/php$version-fpm-$DEMO_USER.service"
+  systemctl daemon-reload
+  systemctl enable "php$version-fpm-$DEMO_USER"
+  systemctl restart "php$version-fpm" "php$version-fpm-$DEMO_USER"
   # `deploy` and `site-run` put this directory first on PATH; composer gets a wrapper, since its shebang names /usr/bin/php.
   install -d "/usr/local/lib/servers/php$version"
   ln -sf "/usr/bin/php$version" "/usr/local/lib/servers/php$version/php"
@@ -159,7 +169,7 @@ for state in /etc/servers/sites/*; do
   [[ -f $state ]] || continue
   domain=$(basename "$state")
   site render "$domain"
-  runuser -l "$SITE_USER" -c "cd ~/'$domain' && bash /usr/local/lib/servers/schedule '$domain' crontab" ||
+  runuser -l "$(site user "$domain")" -c "cd ~/'$domain' && bash /usr/local/lib/servers/schedule '$domain' crontab" ||
     echo "jobs of $domain not scheduled" >&2
 done
 nginx -t
