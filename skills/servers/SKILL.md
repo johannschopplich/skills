@@ -13,7 +13,7 @@ Two Hetzner Cloud boxes, Ubuntu 26.04, reached through the SSH aliases in the Ma
 | `web` | the sites | `root`; each site runs as `johann` or `demo`, see **User** |
 | `dev` | coding agents | `johann` with passwordless sudo; T3 Code over Tailscale only |
 
-Each box is the output of its idempotent `provision.sh`. A change to a box is an edit here plus a rerun; a hand edit on the box is drift the next run overwrites. `PHP_VERSIONS` and `NODE_VERSION` are set in both `provision.sh`: a new version goes into both. Drop a PHP version only once `ssh web site list` shows no site on it, then purge its `php8.x-*` on both boxes, and on web `systemctl disable --now php8.x-fpm-demo` and delete its unit file. Locked out: the Hetzner Console's rescue system.
+Each box is the output of its idempotent `provision.sh`. A change to a box is an edit here plus a rerun; a hand edit on the box is drift the next run overwrites. `PHP_VERSIONS` and `NODE_VERSION` are set in both `provision.sh`: a new version goes into both. Drop a PHP version only once `ssh web site list` shows no site on it, then purge its `php8.x-*` on both boxes, and on web `systemctl disable --now php8.x-fpm-demo` and delete its unit file and `php8.x-fpm.service.d`. Locked out: the Hetzner Console's rescue system.
 
 ## Web
 
@@ -21,21 +21,21 @@ Each box is the output of its idempotent `provision.sh`. A change to a box is an
 
 - **Site** – `/home/<user>/<domain>`, a checkout of `main`. `ssh web site` prints its commands.
 - **User** – a site whose login or API token is public, a demo or a plugin playground, runs as `demo`, every other site as `johann`. Each user has its own home, keys, and PHP-FPM service, so a hole in a demo can't read `johann`'s sites.
-- **Box-only data** – every path `git status --ignored`, run as the site's user, lists that neither `web/build` nor Kirby recreates, and `.env`, which `web/build` only creates from its template; Kirby recreates `public/media/` and `storage/`'s `cache/`, `sessions/` and `logs/`. Hetzner Backups, 7 daily, are their only copy: no `git clean` in a site. Restore one site: in the Console, create a temporary server from a backup, rsync that site's box-only paths back to web, then delete the temporary server. Rebuilding web from a backup rolls back every site. Deleting web deletes its backups – convert the one to keep into a snapshot first.
-- **PHP** – every version in `PHP_VERSIONS` (`web/provision.sh`) runs its own PHP-FPM; a new site gets the newest, `site php` switches one.
+- **Box-only data** – every path `git status --ignored`, run as the site's user, lists that neither `web/build` nor Kirby recreates, and `.env`, which `web/build` only creates from its template; Kirby recreates `public/media/` and `storage/`'s `cache/`, `sessions/` and `logs/`. Hetzner Backups, 7 daily, are their only copy: no `git clean` in a site. Restore one site: in the Console, create a temporary server from a backup, rsync that site's box-only paths back to web as the site's user, then delete the temporary server. Rebuilding web from a backup rolls back every site. Deleting web deletes its backups – convert the one to keep into a snapshot first.
+- **PHP** – every version in `PHP_VERSIONS` (`web/provision.sh`) runs one PHP-FPM per user; a new site gets the newest, `site php` switches one.
 - **Logs** – nginx writes no access log. PHP and nginx errors: `/var/log/nginx/<domain>.error.log`; PHP-FPM pool warnings: `/var/log/php<version>-fpm.log`, for `demo` `journalctl -t php<version>-fpm-demo`. The sites' privacy policies promise error logs gone within 30 days, so a change to `web/logrotate/nginx` is a policy change.
 
 ### Add a Site
 
 1. `<skill>/web/add-site.sh <domain> <owner/repo> [web-root] [user]` – the plugin playgrounds pass `playground/public demo`, a demo `public demo`. Its deploy keys belong to the gh token: revoking the GitHub CLI's authorization deletes them all.
 2. Add `.github/workflows/deploy.yml` from `web/repo/` if the repo lacks it. Every site builds with `web/build`; a build it doesn't cover is an edit there. The push, or `gh workflow run deploy.yml`, runs the first deploy. Done when that Deploy run is green.
-3. Smoke test before DNS: `ssh web site test <domain>`, then `ssh web site test <domain> /panel`. `Status:` absent or 200/30x, no PHP error in the body. A failure that names PHP: `site php <domain> <older version>`, then test again.
+3. Smoke test before DNS: `ssh web site test <domain>`, then `ssh web site test <domain> /panel`. `Status:` absent or 200/30x, no PHP error in the body. A failure that names PHP: add the older version to `PHP_VERSIONS`, provision, `ssh web site php <domain> <version>`, then test again.
 4. The user points DNS at `web`: apex and `www` at IONOS, subdomains in Cloudflare, a proxied record set to DNS only – an edge forcing HTTPS sends the challenge to an origin without a certificate. Done when `dig +short <domain>` – and `www.<domain>` for an apex – answers with web's IP.
 5. `ssh web site cert <domain>`, then a Cloudflare record goes back to proxied.
 
 ### Deploy
 
-A push to `main` deploys. By hand, or to read a red run's output: `ssh web deploy <domain>`. A red build restores the previous commit.
+A push to `main` deploys. By hand: `ssh web deploy <domain>`; a red run's output: `gh run view <run> --log-failed`. A red build restores the previous commit.
 
 ### Scheduled Jobs
 
@@ -64,7 +64,7 @@ After the first run, the user completes each login in their own terminal, inside
 
 - **Lost phone** – remove it in the Tailscale admin console, then on dev `t3 auth session list` and `t3 auth session revoke <id>`.
 - **Skills and Claude config** – `SKILLS_REPO` is cloned to `~/skills`, and its `install.sh` links `claude/` and every skill; `skills.txt` lists the third-party skills dev installs. After a push to `SKILLS_REPO` or to a repo `skills.txt` lists, update dev as the `AGENTS.md` of `SKILLS_REPO` says.
-- **Claude Code settings** – `install.sh` copies `~/skills/managed-settings.json` to `/etc/claude-code`; managed settings outrank `~/.claude/settings.json`.
+- **Claude Code settings** – `install.sh` copies `~/skills/managed-settings.json` to `/etc/claude-code`.
 - **T3 Code** – permission mode stays off Auto (t3code #15353, #15503). A provision run that moves Node or T3 restarts it, ending its sessions.
 - **PHP** – the CLI runs the newest of `PHP_VERSIONS`; `sudo update-alternatives --set php /usr/bin/php<version>` switches it.
 - **Docker** – published ports bind to localhost; reach them through `tailscale serve` or an SSH tunnel.
