@@ -38,6 +38,8 @@ describe('status-block', () => {
     ['a working turn with the block under a Markdown heading', toolTurnTranscriptPath, 'Text\n\n## Done\n- Fixed it.', false],
     ['a working turn with a heading that only opens on Done', toolTurnTranscriptPath, 'Text\n\n## Done when the tests pass', true],
     ['a working turn with a Needs you question', toolTurnTranscriptPath, '**Needs you**\n- Q1 a/b: Keep `x`? Recommendation a.', false],
+    ['a working turn ending on a question round', toolTurnTranscriptPath, 'Checked the repo.\n\n❓ **Q1** - **Scope**: All sites?\n\n➡️ Yes.', false],
+    ['a working turn naming a question mid-sentence', toolTurnTranscriptPath, 'Settled ❓ **Q1** and built it.', true],
     ['an answer without tools', answerOnlyTranscriptPath, 'Because.', false],
     ['a working turn in a session a T3 agent delegated', delegatedTranscriptPath, 'Report.', false],
     ['a working turn in a session whose delegated prompt arrives as text blocks', delegatedTextBlocksTranscriptPath, 'Report.', false],
