@@ -53,7 +53,7 @@ A full disk: `ssh web 'du -sh /home/*/.local/share/pnpm /home/*/.cache'`, then p
 
 ## Dev
 
-**Provision:** `scp <skill>/dev/provision.sh dev:/tmp/ && ssh dev sudo bash /tmp/provision.sh`. The first run goes in as root – `-o User=root` on both commands, no `sudo` – and closes root login.
+**Provision:** `scp <skill>/dev/provision.sh dev: && ssh dev sudo bash provision.sh`. The first run goes in as root – `-o User=root` on both commands, no `sudo` – and closes root login.
 
 After the first run, the user completes each login in their own terminal, inside `ssh dev`:
 
@@ -66,5 +66,5 @@ After the first run, the user completes each login in their own terminal, inside
 - **Skills and Claude config** – after a push to `SKILLS_REPO` or to a repo `skills.txt` lists, update dev as the `AGENTS.md` of `SKILLS_REPO` says.
 - **T3 Code** – a provision run that moves Node or T3 restarts it, ending its sessions.
 - **PHP** – the CLI runs the newest of `PHP_VERSIONS`; `sudo update-alternatives --set php /usr/bin/php<version>` switches it.
-- **Docker** – published ports bind to localhost; reach them through `tailscale serve` or an SSH tunnel.
+- **Docker** – ports published without a host IP bind to localhost; reach them through `tailscale serve` or an SSH tunnel.
 - **Reboots** – manual: `ssh dev 'cat /var/run/reboot-required'`, then `sudo reboot` once no session runs.
