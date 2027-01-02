@@ -90,13 +90,13 @@ A feature list is one kind, so its headings stay noun phrases even where one nam
 
 ## Debloat Pass
 
-1. **Verdict.** Give every paragraph of the page **keep**, **cut**, or **rewrite** against the sections above, for this page's reader and its mode. Done when no paragraph is left without one.
+1. **Verdict.** Before the first edit, give every paragraph of the page **keep**, **cut**, or **rewrite** against the sections above, for this page's reader and its mode. Done when no paragraph is left without one; then edit once, since stacked rounds on one text make it worse.
 2. **Vanished facts.** After the cuts, run `node <this skill's dir>/scripts/vanished-facts.mjs <base> [<docs-dir>]` from the repo – its header lists the options and what counts as a page; `.` checks a README. A default or an error message in plain words, and a bare 0, 1, or 2, is the verdict's to catch. Done when every listed fact is back on the page or one the Contract leaves to the source.
 3. **Loose ends, added facts, and fresh read**, as below.
 
 ## Loose Ends
 
-After an edit that cuts, renames, or moves, every link, anchor, section number, and name that the page or another file points at still resolves, and every remaining example runs as pasted, with the sentences around it still fitting. Done when nothing dangles.
+After an edit that cuts, renames, moves, or corrects, every link, anchor, section number, and name that the page or another file points at still resolves, and every remaining example runs as pasted, with the sentences around it still fitting. A claim corrected in one place is corrected wherever it stands: the page, its siblings, the project's agent skill if it has one. Done when nothing dangles.
 
 ## Added Facts
 

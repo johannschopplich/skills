@@ -12,7 +12,7 @@ paths:
 
 ## Naming
 
-Names say what a thing is, in full: the whole word (`chunk` not `c`), the noun a participle or adjective describes (`parsedValue` not `parsed`, `existingIndex` not `existing`), and a precise noun over a generic one (`abortReasons` not `problems`). The exception is a method or property whose class or type already names that noun: it takes the bare participle or adjective, since the full name would say the noun twice (`VariableTranslation::pending()` not `pendingVariables()`). Booleans take an `is`/`has`/`should` prefix in internal code, and the exception does not lift it. A published option name or a CLI flag key is a contract and keeps the spelling it shipped with (`strict`, `dryRun`). Name length scales with scope: within a few lines, short established nouns are fine – `i`, `index`, `next`, `entry`, and module aliases like `fsp`.
+Names say what a thing is, in full: the whole word (`chunk` not `c`), the noun a participle or adjective describes (`parsedValue` not `parsed`, `existingIndex` not `existing`), and a precise noun over a generic one (`abortReasons` not `problems`). The exception is a method or property whose class or type already names that noun: it takes the bare participle or adjective, since the full name would say the noun twice (`VariableTranslation::pending()` not `pendingVariables()`). Booleans take an `is`/`has`/`should` prefix in internal code, and the exception does not lift it. A published option name or a CLI flag key is a contract and keeps the spelling it shipped with (`strict`, `dryRun`). Name length scales with scope: within a few lines, short established nouns are fine – `i`, `index`, `next`, `entry`, `data`, `diff`, `dx`, and module aliases like `fsp`.
 
 ## Order
 
@@ -20,7 +20,9 @@ A module reads top-down: constants and state, then exports, then its private fun
 
 ## Simplicity
 
-The simplest fix that holds wins: framework defaults before a mechanism of your own, and no shim, fallback, or migration for a runtime, framework version, or old data and settings the project no longer supports. A finding against your own fix asks for a simpler fix, not another guard.
+The simplest fix that holds wins: framework defaults before a mechanism of your own, and no shim, fallback, or migration for a runtime, framework version, or old data and settings the project no longer supports. A finding against your own fix asks for a simpler fix, not another guard. A special case is a step at its call site, not a flag in the shared function.
+
+PHP checks the case it means (`=== null`, `=== ''`, `=== []`), never `empty()`.
 
 ## Comments
 
