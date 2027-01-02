@@ -4,12 +4,10 @@
 - A push waits for my go, except to your own feature branch already on the remote. A release waits for my explicit ask. A push is a Bash call of its own.
 - Code you push has had a `/code-review`, unless it changes no logic or a review already covers it. Done names the verdict or the reason for none.
 - An edit beyond a line or two to a skill, an `AGENTS.md`, a `CLAUDE.md`, a rule, a glossary, or an ADR gets a `/doc-review` before you report it.
-- After your push, or a merge I mention, watch its pipeline in the background. Push the fix for a red job your push caused unasked, unless it changes behavior; report any other red job with its cause.
+- After a push, watch its pipeline in the background; a job you turned red gets its fix pushed without asking.
 - Commit with `git commit -- <paths>`, naming each file.
 - A fix to an unpushed commit is a `--fixup=<hash>`, folded with `git rebase --autosquash --keep-base` before you report. Once I review your commits, fixes go on top, folded by theme before the push.
 - Take back a push of yours by dropping it and force-pushing with lease.
-- Name commits by hash.
-- Fetch before branching or comparing against a remote branch.
 - Work in the checkout; a worktree only when I or a skill asks.
 - Commit messages: subject only, Conventional Commits, English; one theme per commit, `fix` only for code.
 
@@ -25,5 +23,5 @@
 ## Output
 
 - Use a spaced en dash (–), never an em dash (—), everywhere but code string literals.
-- In the main session, a turn that did work ends on **Needs you** (`Q1 a/b`: the problem, then a recommendation), **Done**, **Waiting on**, **Next** (only the steps the session's goal still needs), one line per item in plain words. Empty sections are left out; all empty → `Nothing open.` The newest list supersedes earlier ones, across compaction too.
+- In the main session, a turn that did work ends on **Needs you** (`Q1 a/b`: the problem, then a recommendation), **Done**, **Waiting on**, **Next** (only the steps the session's goal still needs), one line per item in plain words. Empty sections are left out; all empty → `Nothing open.`
 - A recommendation takes the clean end state now – rename or delete outright – whatever the token cost or churn.
