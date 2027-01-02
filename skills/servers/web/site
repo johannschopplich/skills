@@ -10,8 +10,7 @@ usage() {
 usage:
   site key <domain> [user]                   print the site's GitHub deploy key, created on first call
   site add <domain> <owner/repo> [web-root] [user]
-                                             clone the repo and serve it (public and johann, or kept on a rerun);
-                                             another user moves the site, its old checkout stays
+                                             clone the repo and serve it (public and johann, or kept on a rerun)
   site user <domain>                         print the user the site runs as
   site action-key <domain>                   rotate the key GitHub Actions deploys with, print its private half
   site cert <domain>                         issue the certificate once DNS points here, then serve HTTPS
@@ -32,13 +31,9 @@ vhost=/etc/nginx/conf.d/$domain.conf
 # Other scripts parse its `key=value` lines with `sed`.
 state=/etc/servers/sites/$domain
 
-require_user() {
+set_user() {
   # `provision_user` creates this directory for every site user.
   [[ $1 =~ ^[a-z]+$ && -d /home/$1/.ssh/deploy ]] || { echo "no site user $1" >&2; exit 1; }
-}
-
-set_user() {
-  require_user "$1"
   user=$1
   site_dir=/home/$user/$domain
 }
@@ -85,18 +80,11 @@ replace_action_key() {
     as_site_user "cd ~/.ssh && umask 077 && { awk '\$NF != \"deploy:$domain\"' authorized_keys 2> /dev/null || true; cat; } > authorized_keys.new && mv authorized_keys.new authorized_keys"
 }
 
-# Takes the site's jobs and keys from its user.
-release_user() {
-  as_site_user "bash /usr/local/lib/servers/schedule '$domain'"
-  as_site_user "rm -f ~/.ssh/config.d/$domain ~/.ssh/deploy/$domain ~/.ssh/deploy/$domain.pub"
-  replace_action_key ""
-}
-
 reload_nginx() { nginx -t && systemctl reload nginx; }
 
 case $command in
   key)
-    if [[ -z ${3:-} && -f $state ]]; then read_state; else set_user "${3:-$DEFAULT_USER}"; fi
+    if [[ -f $state ]]; then read_state; else set_user "${3:-$DEFAULT_USER}"; fi
     key=.ssh/deploy/$domain
     as_site_user "[[ -f ~/$key ]] || ssh-keygen -q -t ed25519 -N '' -C 'web:$domain' -f ~/$key; cat ~/$key.pub"
     ;;
@@ -106,13 +94,8 @@ case $command in
     [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || usage
     if [[ -f $state ]]; then
       read_state
-      web_root=${4:-${root#"$site_dir"/}}
-      if [[ -n ${5:-} && $5 != "$user" ]]; then
-        require_user "$5"
-        release_user
-        set_user "$5"
-      fi
-      root=$site_dir/$web_root
+      [[ ${5:-$user} == "$user" ]] || { echo "$domain runs as $user – run site remove first" >&2; exit 1; }
+      root=$site_dir/${4:-${root#"$site_dir"/}}
     else
       set_user "${5:-$DEFAULT_USER}"
       php=$(newest_php)
@@ -181,7 +164,9 @@ EOF
   remove)
     read_state
     # First, so no job runs against a site whose state is gone.
-    release_user
+    as_site_user "bash /usr/local/lib/servers/schedule '$domain'"
+    as_site_user "rm -f ~/.ssh/config.d/$domain ~/.ssh/deploy/$domain ~/.ssh/deploy/$domain.pub"
+    replace_action_key ""
     certbot delete --cert-name "$domain" --non-interactive 2> /dev/null || true
     rm -f "$vhost" "$state"
     reload_nginx

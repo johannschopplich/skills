@@ -28,17 +28,10 @@ Each box is the output of its idempotent `provision.sh`. A change to a box is an
 ### Add a Site
 
 1. `<skill>/web/add-site.sh <domain> <owner/repo> [web-root] [user]` – the plugin playgrounds pass `playground/public demo`, a demo `public demo`. Its deploy keys belong to the gh token: revoking the GitHub CLI's authorization deletes them all.
-2. Add `.github/workflows/deploy.yml` from `web/repo/` if the repo lacks it or its copy names `johann@`. Every site builds with `web/build`; a build it doesn't cover is an edit there. The push, or `gh workflow run deploy.yml`, runs the first deploy. Done when that Deploy run is green.
+2. Add `.github/workflows/deploy.yml` from `web/repo/` if the repo lacks it. Every site builds with `web/build`; a build it doesn't cover is an edit there. The push, or `gh workflow run deploy.yml`, runs the first deploy. Done when that Deploy run is green.
 3. Smoke test before DNS: `ssh web site test <domain>`, then `ssh web site test <domain> /panel`. `Status:` absent or 200/30x, no PHP error in the body. A failure that names PHP: `site php <domain> <older version>`, then test again.
 4. The user points DNS at `web`: apex and `www` at IONOS, subdomains in Cloudflare, a proxied record set to DNS only – an edge forcing HTTPS sends the challenge to an origin without a certificate. Done when `dig +short <domain>` – and `www.<domain>` for an apex – answers with web's IP.
 5. `ssh web site cert <domain>`, then a Cloudflare record goes back to proxied.
-
-### Move a Site to Another User
-
-1. `<skill>/web/add-site.sh <domain> <owner/repo> "" <user>`. The site answers with errors from here until the deploy.
-2. As root, copy the box-only data from the old checkout into the new one, owned by the new user.
-3. `ssh web deploy <domain>`. A `deploy.yml` in the repo that names `johann@` is replaced with the one in `web/repo/`.
-4. On GitHub, delete the site's old deploy key: the `web` key that matches `ssh web site key` for none of the repo's sites. Delete the old checkout once the user agrees.
 
 ### Deploy
 
