@@ -65,9 +65,10 @@ Verdict: `incomplete` when an axis returned nothing or was unknown – name it; 
 
 When the diff is the user's own branch and nobody asked for the report alone, call the Skill tool with "push-right", then fix what the review confirmed; its hard failures here are step 1's bad ref and empty diff.
 
+- **Weigh.** Before a fix adds a guard, a state, or a message, name who would miss it: the user and their situation, as in "a developer whose browser blocks site data". Its Done line carries that name. A fix for a situation no user or attacker can reach, or only through a chain of rare steps, has nobody to name and costs more than the risk it removes.
 - **Decide.** A finding that is only `plausible`, or whose fix costs more than the risk it removes, is a Decision when it is a blocker or major, else a line in `report.md`.
 - **Land.** A fix folds into the unpushed commit it corrects; a pushed commit, or one the user has reviewed, gets a new commit on top. A `choice` is always a commit of its own. A fold that would rewrite a commit this run neither reviewed nor made goes on the tray.
-- **Re-review once**, over the fixes: report dir suffixed `-re-review`, `axes` without `spec`, and `compare: 'trees'` from the first review's head with the `context` "this diff is only the fixes for the previous review; judge only what it changes, and report a hunk that leaves the code worse than its old side even when it is right on its own"; for edits in place, `HEAD` without that `context`. Repair or undo what it confirms, without a third round.
+- **Re-review once**, over the fixes: report dir suffixed `-re-review`, `axes` without `spec`, and `compare: 'trees'` from the first review's head with the `context` "this diff is only the fixes for the previous review; judge only what it changes, and report a hunk that leaves the code worse than its old side even when it is right on its own"; for edits in place, `HEAD` without that `context`. Fix or undo what it confirms, without a third round.
 - **Record.** Where step 5 wrote a record, write the final HEAD into it, unless HEAD carries a commit this run neither reviewed nor made.
 
 End on the push-right brief; when a skill that loaded `push-right` invoked it, return the Review line, Done lines, Decisions, and any fold item instead.
