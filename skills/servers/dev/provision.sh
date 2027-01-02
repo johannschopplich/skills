@@ -69,7 +69,12 @@ done
 
 # Docker writes its own iptables rules past ufw: published ports bind to localhost only.
 install -d /etc/docker
-echo '{ "ip": "127.0.0.1" }' > /etc/docker/daemon.json
+cat > /etc/docker/daemon.json <<'EOF'
+{
+  "ip": "127.0.0.1",
+  "default-network-opts": { "bridge": { "com.docker.network.bridge.host_binding_ipv4": "127.0.0.1" } }
+}
+EOF
 
 apt-get update -q
 apt-get upgrade -yq
