@@ -1,18 +1,17 @@
 [Unit]
-Description=PHP {{PHP}} FastCGI Process Manager for the {{USER}} sites
+Description=PHP {{PHP}} FastCGI Process Manager for the demo sites
 After=network.target php{{PHP}}-fpm.service
 # An unattended PHP upgrade restarts this service too.
 PartOf=php{{PHP}}-fpm.service
 
 [Service]
 Type=notify
-User={{USER}}
-Group={{USER}}
+User=demo
+Group=demo
 # nginx reaches the socket through the user's group.
-RuntimeDirectory=php{{PHP}}-fpm-{{USER}}
+RuntimeDirectory=php{{PHP}}-fpm-demo
 RuntimeDirectoryMode=0750
-ExecStart=/usr/sbin/php-fpm{{PHP}} --nodaemonize --fpm-config /etc/php/{{PHP}}/fpm/{{USER}}.conf
-ExecReload=/bin/kill -USR2 $MAINPID
+ExecStart=/usr/sbin/php-fpm{{PHP}} --nodaemonize --fpm-config /etc/php/{{PHP}}/fpm/demo.conf
 Restart=on-failure
 NoNewPrivileges=true
 PrivateTmp=true
@@ -20,14 +19,6 @@ MemoryMax=1G
 MemorySwapMax=0
 OOMPolicy=continue
 CPUWeight=20
-PrivateDevices=true
-ProtectSystem=full
-ProtectKernelModules=true
-ProtectKernelTunables=true
-ProtectControlGroups=true
-RestrictRealtime=true
-RestrictNamespaces=true
-RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
 
 [Install]
 WantedBy=php{{PHP}}-fpm.service

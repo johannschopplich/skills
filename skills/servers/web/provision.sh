@@ -4,7 +4,6 @@ set -euo pipefail
 
 PHP_VERSIONS="8.5"
 DEFAULT_USER=johann
-DEMO_USER=demo
 NODE_VERSION=24
 SWAP_SIZE=2G
 here=$(cd "$(dirname "$0")" && pwd)
@@ -123,7 +122,7 @@ provision_user() {
 }
 
 provision_user "$DEFAULT_USER"
-provision_user "$DEMO_USER"
+provision_user demo
 # #endregion
 
 # #region PHP
@@ -140,15 +139,14 @@ for version in $PHP_VERSIONS; do
   printf '%s\n' 'memory_limit = 1024M' 'upload_max_filesize = 64M' 'post_max_size = 64M' \
     'opcache.memory_consumption = 256' 'opcache.max_accelerated_files = 32531' \
     > "/etc/php/$version/fpm/conf.d/99-servers.ini"
-  sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.conf" > "/etc/php/$version/fpm/$DEMO_USER.conf"
-  sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.service" \
-    > "/etc/systemd/system/php$version-fpm-$DEMO_USER.service"
+  sed "s|{{PHP}}|$version|g" "$here/php/demo-fpm.conf" > "/etc/php/$version/fpm/demo.conf"
+  sed "s|{{PHP}}|$version|g" "$here/php/demo-fpm.service" > "/etc/systemd/system/php$version-fpm-demo.service"
   # A hijacked demo can link its socket to this service's, and nginx would have the demo's code run as the default user.
   install -d "/etc/systemd/system/php$version-fpm.service.d"
-  printf '[Service]\nInaccessiblePaths=-/home/%s\n' "$DEMO_USER" > "/etc/systemd/system/php$version-fpm.service.d/servers.conf"
+  printf '[Service]\nInaccessiblePaths=-/home/demo\n' > "/etc/systemd/system/php$version-fpm.service.d/servers.conf"
   systemctl daemon-reload
-  systemctl enable "php$version-fpm-$DEMO_USER"
-  systemctl restart "php$version-fpm" "php$version-fpm-$DEMO_USER"
+  systemctl enable "php$version-fpm-demo"
+  systemctl restart "php$version-fpm" "php$version-fpm-demo"
   # `deploy` and `site-run` put this directory first on PATH; composer gets a wrapper, since its shebang names /usr/bin/php.
   install -d "/usr/local/lib/servers/php$version"
   ln -sf "/usr/bin/php$version" "/usr/local/lib/servers/php$version/php"
