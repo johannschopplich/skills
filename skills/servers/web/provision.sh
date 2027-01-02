@@ -143,6 +143,9 @@ for version in $PHP_VERSIONS; do
   sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.conf" > "/etc/php/$version/fpm/$DEMO_USER.conf"
   sed -e "s|{{PHP}}|$version|g" -e "s|{{USER}}|$DEMO_USER|g" "$here/php/demo-fpm.service" \
     > "/etc/systemd/system/php$version-fpm-$DEMO_USER.service"
+  # A hijacked demo can link its socket to this service's, and nginx would have the demo's code run as the default user.
+  install -d "/etc/systemd/system/php$version-fpm.service.d"
+  printf '[Service]\nInaccessiblePaths=-/home/%s\n' "$DEMO_USER" > "/etc/systemd/system/php$version-fpm.service.d/servers.conf"
   systemctl daemon-reload
   systemctl enable "php$version-fpm-$DEMO_USER"
   systemctl restart "php$version-fpm" "php$version-fpm-$DEMO_USER"
