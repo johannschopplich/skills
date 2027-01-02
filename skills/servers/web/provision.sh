@@ -33,8 +33,8 @@ Suites: $(lsb_release -cs)
 Components: nginx
 Signed-By: /etc/apt/keyrings/nginx.gpg
 EOF
-curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o /tmp/debsuryorg-archive-keyring.deb
-dpkg -i /tmp/debsuryorg-archive-keyring.deb
+curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o /root/debsuryorg-archive-keyring.deb
+dpkg -i /root/debsuryorg-archive-keyring.deb
 cat > /etc/apt/sources.list.d/php.sources <<EOF
 Types: deb
 URIs: https://packages.sury.org/php
